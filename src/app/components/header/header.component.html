@@ -1,0 +1,23 @@
+<!-- header.component.html -->
+<header class="navbar" *ngIf="!hidden">
+  <div class="container">
+    <div class="logo-section">
+      <img src="logocp.png" alt="OCP" class="w-14">
+      <div class="brand-info">
+        <h2 class="brand-name">OCP Khouribga</h2>
+        <p class="brand-sub">Gestion des Incidents</p>
+      </div>
+    </div>
+
+    <nav class="nav-links">
+      <a routerLink="/">Accueil</a>
+      <a routerLink="/stats">Statistiques</a>
+      <a routerLink="/histoire">Histoire</a>
+      <a routerLink="/service">Service</a>
+      <button class="btn-ia" routerLink="/assistant-ia">Assistant IA 🤖</button>
+      <button routerLink="/connexion" class="btn-connect">
+  Se connecter
+</button>
+    </nav>
+  </div>
+</header>

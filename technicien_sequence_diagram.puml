@@ -1,0 +1,107 @@
+@startuml DiagrammeSequenceTechnicien_V3
+
+skinparam BoxPadding 10
+skinparam ParticipantPadding 10
+skinparam ResponseMessageBackgroundColor #FFF
+skinparam MaxMessageSize 250
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+
+' Couleur thématique : Bleu / Vert
+skinparam Actor {
+  BackgroundColor #E3F2FD
+  BorderColor #1565C0
+  FontStyle bold
+}
+
+skinparam Participant {
+  BackgroundColor #E8F5E9
+  BorderColor #2E7D32
+  FontStyle bold
+}
+
+skinparam Database {
+  BackgroundColor #FFFDE7
+  BorderColor #F57F17
+}
+
+actor "Technicien" as Tech
+box "Frontend - Angular" #F0F4C3
+  participant "Vue Interventions\n(InterventionsComponent)" as UI
+  participant "IncidentService" as Service
+end box
+
+box "Backend - PHP" #E1F5FE
+  participant "API (incidents.php)" as API
+end box
+
+database "Base de Données" as DB
+
+' ══════════════════════════════════════════
+' 1. CHARGEMENT ET CONSULTATION DES TICKETS
+' ══════════════════════════════════════════
+== 1. Chargement et Consultation des Tickets ==
+Tech -> UI : Accède à l'Espace Interventions
+activate UI
+UI -> Service : getIncidents()
+activate Service
+Service -> API : GET /incidents.php
+activate API
+API -> DB : SELECT * FROM incidents WHERE technicien_id = ID
+activate DB
+DB --> API : Résultats incidents
+deactivate DB
+API --> Service : JSON (liste des tickets)
+deactivate API
+Service --> UI : Observable<Incident[]>
+deactivate Service
+UI --> Tech : Affiche la liste des tickets assignés
+deactivate UI
+
+' ══════════════════════════════════════════
+' 2. PRISE EN CHARGE D'UN TICKET
+' ══════════════════════════════════════════
+== 2. Prise en charge d'un Ticket (En cours) ==
+Tech -> UI : Clique sur "Prendre en charge"
+activate UI
+UI -> Service : updateIncident(id, { statut: 'EN_COURS' })
+activate Service
+Service -> API : PUT /incidents.php?id={id} (body: statut='EN_COURS')
+activate API
+API -> DB : UPDATE incidents SET statut='EN_COURS' WHERE id={id}
+activate DB
+DB --> API : Confirmation update
+deactivate DB
+API --> Service : JSON (success: true)
+deactivate API
+Service --> UI : Response OK
+deactivate Service
+UI -> UI : Afficher Toast Success
+UI --> Tech : Affiche le statut du ticket comme "En cours"
+deactivate UI
+
+' ══════════════════════════════════════════
+' 3. RÉSOLUTION DU TICKET
+' ══════════════════════════════════════════
+== 3. Diagnostic et Résolution du Ticket ==
+Tech -> UI : Saisit le diagnostic & la solution
+activate UI
+Tech -> UI : Clique sur "Valider Résolution"
+UI -> Service : updateIncident(id, { statut: 'TERMINEE', diagnostic, solution })
+activate Service
+Service -> API : PUT /incidents.php?id={id}\n(body: statut='TERMINEE', diagnostic, solution)
+activate API
+API -> DB : UPDATE incidents SET statut='TERMINEE', diagnostic='...', solution='...' WHERE id={id}
+activate DB
+DB --> API : Confirmation update
+deactivate DB
+API --> Service : JSON (success: true)
+deactivate API
+Service --> UI : Response OK
+deactivate Service
+UI -> UI : Afficher Toast Success ("Intervention terminée !")
+UI -> UI : Rafraîchir la liste des tickets
+UI --> Tech : Affiche le ticket comme "Terminé"
+deactivate UI
+
+@enduml

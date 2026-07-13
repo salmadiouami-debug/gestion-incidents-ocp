@@ -1,0 +1,111 @@
+/* الحاوية الرئيسية للصفحة كاملة */
+.login-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100vw;
+  background-color: #eef5f9; /* اللون الأزرق الفاتح (Bleu Ciel) الموحد */
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+
+/* قسم اللوغو والعنوان */
+.logo-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  margin-bottom: 40px;
+  width: 100%;
+}
+
+/* حاوية اللوغو باش نتحكموا فالتوسط والحجم */
+.logo-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+/* تعديل حجم اللوغو وإزالة الخلفية البيضاء */
+.ocp-logo {
+  width: 300px;         /* كبرنا الحجم مزيان باش يجي واضح بحال الصورة */
+  height: auto;
+  max-width: 90%;
+  /* هاد السطر هو السحر اللي كيمسح المربع الأبيض ويدمج اللوغو مع الـ Bleu ciel */
+  mix-blend-mode: multiply; 
+}
+
+/* عنوان المنصة */
+.logo-section h2 {
+  color: #1e427b;       /* الأزرق الملكي الخاص بـ OCP */
+  font-size: 28px;      /* تكبير الخط شوية باش يتناسق مع حجم اللوغو الجديد */
+  font-weight: 600;
+  margin-top: 15px;
+  letter-spacing: 0.5px;
+}
+
+/* حاوية الأزرار الثلاثة */
+.spaces-buttons {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 25px;            /* المساحة بين الأزرار */
+  margin-bottom: 60px;
+  width: 100%;
+}
+
+/* الستايل الموحد للأزرار */
+.space-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px 35px;
+  font-size: 16px;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;   /* حواف دائرية خفيفة وأنيقة */
+  cursor: pointer;
+  color: white;
+  transition: all 0.25s ease-in-out;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* ظل خفيف يعطي جمالية للزر */
+  min-width: 220px;     /* توحيد عرض الأزرار الثلاثة */
+}
+
+/* تأثير تحريك الأزرار عند مرور الفأرة (Hover) */
+.space-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* ألوان الأزرار المحددة بدقة حسب الهوية البصرية */
+.btn-technicien {
+  background-color: #1a4273; /* الأزرق الداكن */
+}
+
+.btn-demandeur {
+  background-color: #ea9023; /* البرتقالي */
+}
+
+.btn-admin {
+  background-color: #24bd24; /* الأخضر */
+}
+
+/* النص السفلي (Footer) */
+.footer-text {
+  position: absolute;
+  bottom: 25px;
+  text-align: center;
+  color: #778899;
+  font-size: 13px;
+  line-height: 1.6;
+}

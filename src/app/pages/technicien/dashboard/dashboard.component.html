@@ -1,0 +1,1226 @@
+<div class="tech-app">
+
+  <!-- ═══════════════════════ SIDEBAR ═══════════════════════ -->
+  <aside class="sidebar" [class.collapsed]="sidebarCollapsed">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z" />
+            <path d="M2 17l10 5 10-5" />
+            <path d="M2 12l10 5 10-5" />
+          </svg>
+        </div>
+        <div class="brand-text" *ngIf="!sidebarCollapsed">
+          <span class="brand-name">OCP</span>
+          <span class="brand-sub">Espace Technicien</span>
+        </div>
+      </div>
+      <button class="collapse-btn" (click)="sidebarCollapsed = !sidebarCollapsed">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a *ngFor="let m of sidebarMenus" class="nav-link" [class.active]="m.key === activeView"
+        (click)="navigateTo(m.key)">
+        <span class="nav-icon" [innerHTML]="m.icon"></span>
+        <span class="nav-label" *ngIf="!sidebarCollapsed">{{ m.label }}</span>
+        <span class="nav-badge" *ngIf="m.key === 'tickets' && stats.assignees > 0 && !sidebarCollapsed">
+          {{ stats.assignees }}
+        </span>
+        <span class="nav-badge" *ngIf="m.key === 'notifications' && unreadCount > 0 && !sidebarCollapsed">
+          {{ unreadCount }}
+        </span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer" *ngIf="!sidebarCollapsed">
+      <div class="user-card" *ngIf="currentUser">
+        <div class="user-avatar-lg">
+          {{ currentUser.nom_complet?.charAt(0) }}
+        </div>
+        <div class="user-info">
+          <p class="user-name">{{ currentUser.nom_complet }}</p>
+          <p class="user-role">Technicien</p>
+        </div>
+      </div>
+      <button class="logout-btn" (click)="logout()">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" x2="9" y1="12" y2="12" />
+        </svg>
+        <span>Déconnexion</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════ MAIN ═══════════════════════ -->
+  <main class="main-area" [class.expanded]="sidebarCollapsed">
+
+    <!-- ─── TOP BAR ─── -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" *ngIf="activeView === 'dashboard'">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="7" height="9" x="3" y="3" rx="1" />
+            <rect width="7" height="5" x="14" y="3" rx="1" />
+            <rect width="7" height="9" x="14" y="12" rx="1" />
+            <rect width="7" height="5" x="3" y="16" rx="1" />
+          </svg>
+          Tableau de Bord
+        </h1>
+        <h1 class="page-title" *ngIf="activeView === 'tickets'">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+            <path d="M13 13h3" />
+            <path d="M13 9h3" />
+            <path d="M9 13h.01" />
+            <path d="M9 9h.01" />
+          </svg>
+          Gestion des Tickets
+        </h1>
+        <h1 class="page-title" *ngIf="activeView === 'notifications'">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+          Notifications
+        </h1>
+        <p class="page-subtitle">
+          <span class="live-dot"></span>
+          Connecté · {{ currentTime | date:'HH:mm:ss' }}
+        </p>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-date">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="18" x="3" y="4" rx="2" />
+            <line x1="16" x2="16" y1="2" y2="6" />
+            <line x1="8" x2="8" y1="2" y2="6" />
+            <line x1="3" x2="21" y1="10" y2="10" />
+          </svg>
+          {{ currentTime | date:'dd/MM/yyyy' }}
+        </div>
+        <button class="notif-btn" (click)="toggleNotifPanel()" id="notif-toggle">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+          <span class="notif-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" *ngIf="isLoading">
+      <div class="spinner">
+        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin">
+          <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+        </svg>
+      </div>
+      <p>Chargement des tickets...</p>
+    </div>
+
+    <!-- ─── NOTIFICATION DROPDOWN ─── -->
+    <div class="notif-dropdown" *ngIf="showNotifPanel" (click)="$event.stopPropagation()">
+      <div class="notif-dropdown-header">
+        <h4>Notifications</h4>
+        <button class="link-btn" (click)="markAllRead()" *ngIf="unreadCount > 0">Tout marquer lu</button>
+      </div>
+      <div class="notif-list">
+        <div *ngFor="let n of notifications; trackBy: trackById" class="notif-item" [class.unread]="n.lu === 0"
+          (click)="markAsRead(n)">
+          <div class="notif-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+              <path d="M13 13h3" />
+              <path d="M13 9h3" />
+              <path d="M9 13h.01" />
+              <path d="M9 9h.01" />
+            </svg>
+          </div>
+          <div class="notif-content">
+            <p class="notif-title">{{ n.titre }}</p>
+            <p class="notif-msg">{{ n.message }}</p>
+            <span class="notif-time">{{ getTimeAgo(n.date_creation) }}</span>
+          </div>
+        </div>
+        <div *ngIf="notifications.length === 0" class="notif-empty">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+            <path d="m9 11 3 3L22 4" />
+          </svg>
+          <p>Aucune notification</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ DASHBOARD VIEW ══════════════════ -->
+    <div class="content" *ngIf="activeView === 'dashboard'">
+
+      <!-- Welcome Banner -->
+      <div class="welcome-banner">
+        <div class="welcome-text">
+          <h2>Bienvenue, {{ currentUser?.nom_complet || 'Technicien' }}</h2>
+          <p>Voici un résumé de vos interventions et tickets assignés</p>
+        </div>
+        <div class="welcome-actions">
+          <button class="btn-primary" (click)="navigateTo('tickets')">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+              <path d="M13 13h3" />
+              <path d="M13 9h3" />
+              <path d="M9 13h.01" />
+              <path d="M9 9h.01" />
+            </svg>
+            Voir mes tickets
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-total" (click)="navigateTo('tickets'); filterStatut=''">
+          <div class="kpi-icon-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 2v4" />
+              <path d="M16 2v4" />
+              <rect width="18" height="18" x="3" y="4" rx="2" />
+              <path d="M3 10h18" />
+            </svg>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-label">Total Tickets</span>
+            <span class="kpi-value">{{ stats.total }}</span>
+          </div>
+          <div class="kpi-trend">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-assigned" (click)="navigateTo('tickets'); filterStatut='ASSIGNEE'; filterTickets()">
+          <div class="kpi-icon-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+              <circle cx="9" cy="7" r="4" />
+              <path d="m22 11-2-2-2 2" />
+              <path d="M18 9v4" />
+            </svg>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-label">Assignés</span>
+            <span class="kpi-value">{{ stats.assignees }}</span>
+          </div>
+          <div class="kpi-trend">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-progress" (click)="navigateTo('tickets'); filterStatut='EN_COURS'; filterTickets()">
+          <div class="kpi-icon-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+            </svg>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-label">En Cours</span>
+            <span class="kpi-value">{{ stats.enCours }}</span>
+          </div>
+          <div class="kpi-trend">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-resolved" (click)="navigateTo('tickets'); filterStatut='RESOLU'; filterTickets()">
+          <div class="kpi-icon-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-label">Résolus</span>
+            <span class="kpi-value">{{ stats.resolus }}</span>
+          </div>
+          <div class="kpi-trend">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-closed">
+          <div class="kpi-icon-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-label">Fermés</span>
+            <span class="kpi-value">{{ stats.fermes }}</span>
+          </div>
+          <div class="kpi-trend">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" x2="12" y1="15" y2="3" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-critical">
+          <div class="kpi-icon-wrap">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+              <path d="M12 9v4" />
+              <path d="M12 17h.01" />
+            </svg>
+          </div>
+          <div class="kpi-data">
+            <span class="kpi-label">Critiques</span>
+            <span class="kpi-value">{{ stats.critiques }}</span>
+          </div>
+          <div class="kpi-trend">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Tickets (Dashboard preview) -->
+      <div class="section-card">
+        <div class="section-header">
+          <h3>
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path
+                d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-2.072-2.143-3-3-1.928 2.143-2.928 2.143-4 3-.5 1-1 1.62-1 3a2.5 2.5 0 0 0 2.5 2.5Z" />
+              <path
+                d="M12.5 16.5a2.5 2.5 0 0 0 2.5-2.5c0-1.38-.5-2-1-3-1.072-2.143-2.072-2.143-3-3-1.928 2.143-2.928 2.143-4 3-.5 1-1 1.62-1 3a2.5 2.5 0 0 0 2.5 2.5Z" />
+              <path
+                d="M16.5 14.5A2.5 2.5 0 0 0 19 12c0-1.38-.5-2-1-3-1.072-2.143-2.072-2.143-3-3-1.928 2.143-2.928 2.143-4 3-.5 1-1 1.62-1 3a2.5 2.5 0 0 0 2.5 2.5Z" />
+            </svg>
+            Tickets urgents & récents
+          </h3>
+          <button class="link-btn" (click)="navigateTo('tickets')">Voir tout →</button>
+        </div>
+        <div class="ticket-cards">
+          <div *ngFor="let t of myTickets.slice(0, 100); trackBy: trackById" class="ticket-mini-card"
+            [class.critical-border]="t.priorite === 'CRITIQUE'" (click)="openTicketDetail(t)">
+            <div class="tmc-header">
+              <span class="tmc-id">#{{ t.id }}</span>
+              <span class="badge-sm" [ngClass]="getPrioriteClass(t.priorite)">{{ t.priorite }}</span>
+            </div>
+            <h4 class="tmc-title">{{ t.titre }}</h4>
+            <div class="tmc-meta">
+              <span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                {{ t.demandeur_nom || 'N/A' }}
+              </span>
+              <span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z" />
+                  <path d="M7 7h.01" />
+                </svg>
+                {{ t.categorie || 'Général' }}
+              </span>
+            </div>
+            <div class="tmc-footer">
+              <span class="status-pill" [ngClass]="getStatutClass(t.statut)">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin"
+                  *ngIf="t.statut === 'EN_COURS'">
+                  <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                  *ngIf="t.statut !== 'EN_COURS'">
+                  <circle cx="12" cy="12" r="10" />
+                </svg>
+                {{ getStatutLabel(t.statut) }}
+              </span>
+              <span class="tmc-date">{{ getTimeAgo(t.date_creation) }}</span>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="myTickets.length === 0" class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8v13H3V8" />
+            <path d="M1 3h22v5H1z" />
+            <path d="M10 12h4" />
+          </svg>
+          <p>Aucun ticket assigné pour le moment</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════ TICKETS VIEW ══════════════════ -->
+    <div class="content" *ngIf="activeView === 'tickets'">
+
+      <!-- Filters Bar -->
+      <div class="filters-bar">
+        <div class="search-box">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input [(ngModel)]="searchTerm" (input)="filterTickets()" placeholder="Rechercher un ticket..."
+            id="search-tickets">
+        </div>
+        <select [(ngModel)]="filterStatut" (change)="filterTickets()" class="filter-dropdown" id="filter-status">
+          <option value="">Tous les statuts</option>
+          <option value="EN_ATTENTE">En attente</option>
+          <option value="ASSIGNEE">Assigné</option>
+          <option value="EN_COURS">En cours</option>
+          <option value="RESOLU">Résolu</option>
+          <option value="FERME">Fermé</option>
+        </select>
+        <select [(ngModel)]="filterPriorite" (change)="filterTickets()" class="filter-dropdown" id="filter-priority">
+          <option value="">Toutes priorités</option>
+          <option value="CRITIQUE">Critique</option>
+          <option value="MOYEN">Moyen</option>
+          <option value="FAIBLE">Faible</option>
+        </select>
+        <span class="result-count">{{ filteredTickets.length }} ticket(s)</span>
+
+        <!-- View Toggle -->
+        <div class="view-toggle" role="group" aria-label="Mode d'affichage">
+          <button class="view-toggle-btn" [class.active]="ticketView === 'table'"
+            (click)="ticketView = 'table'" title="Vue tableau" id="view-table-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2" />
+              <path d="M3 9h18" /><path d="M3 15h18" /><path d="M9 3v18" />
+            </svg>
+            Tableau
+          </button>
+          <button class="view-toggle-btn" [class.active]="ticketView === 'kanban'"
+            (click)="ticketView = 'kanban'" title="Vue Kanban" id="view-kanban-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/>
+              <rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+            </svg>
+            Kanban
+          </button>
+        </div>
+      </div>
+
+      <!-- ─── TABLE VIEW ─── -->
+      <div class="section-card" *ngIf="ticketView === 'table'">
+        <div class="table-responsive">
+          <table class="data-table" id="tickets-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>TITRE</th>
+                <th>DEMANDEUR</th>
+                <th>CATÉGORIE</th>
+                <th>ÉQUIPEMENT</th>
+                <th>PRIORITÉ</th>
+                <th>STATUT</th>
+                <th>DATE</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let t of filteredTickets; trackBy: trackById" [class.row-critical]="t.priorite === 'CRITIQUE'"
+                [class.row-new]="t.statut === 'ASSIGNEE' || t.statut === 'EN_ATTENTE'">
+                <td class="col-id">#{{ t.id }}</td>
+                <td class="col-title">
+                  <span class="title-text">{{ t.titre }}</span>
+                </td>
+                <td>
+                  <div class="user-cell">
+                    <div class="user-mini-avatar">{{ t.demandeur_nom.charAt(0) || '?' }}</div>
+                    <span>{{ t.demandeur_nom || 'N/A' }}</span>
+                  </div>
+                </td>
+                <td><span class="cat-badge">{{ t.categorie || 'Général' }}</span></td>
+                <td>
+                  <span *ngIf="t.marque">{{ t.marque }} {{ t.modele }}</span>
+                  <span *ngIf="!t.marque" class="text-muted">—</span>
+                </td>
+                <td>
+                  <span class="priority-badge" [ngClass]="getPrioriteClass(t.priorite)">
+                    {{ t.priorite }}
+                  </span>
+                </td>
+                <td>
+                  <span class="status-pill" [ngClass]="getStatutClass(t.statut)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin"
+                      *ngIf="t.statut === 'EN_COURS'">
+                      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                      *ngIf="t.statut !== 'EN_COURS'">
+                      <circle cx="12" cy="12" r="10" />
+                    </svg>
+                    {{ getStatutLabel(t.statut) }}
+                  </span>
+                </td>
+                <td class="col-date">{{ t.date_creation | date:'dd/MM/yy' }}</td>
+                <td class="col-actions">
+                  <div class="action-buttons">
+                    <button class="action-btn btn-view" (click)="openTicketDetail(t)" title="Voir détails">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                        <circle cx="12" cy="12" r="3" />
+                      </svg>
+                    </button>
+                    <button class="action-btn btn-status" (click)="openStatusModal(t)" title="Changer statut">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m16 3 4 4-4 4" />
+                        <path d="M20 7H4" />
+                        <path d="m8 21-4-4 4-4" />
+                        <path d="M4 17h16" />
+                      </svg>
+                    </button>
+                    <button class="action-btn btn-start" *ngIf="t.statut === 'ASSIGNEE' || t.statut === 'EN_ATTENTE'"
+                      (click)="quickStatusChange(t, 'EN_COURS')" title="Prendre en charge">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="5 3 19 12 5 21 5 3" />
+                      </svg>
+                    </button>
+                    <button class="action-btn btn-resolve" *ngIf="t.statut === 'EN_COURS'"
+                      (click)="openTicketDetail(t); detailTab='resolution'" title="Résoudre">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div *ngIf="filteredTickets.length === 0" class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <p>Aucun ticket trouvé avec ces filtres</p>
+        </div>
+      </div>
+
+      <!-- ─── KANBAN VIEW ─── -->
+      <div class="kanban-board" *ngIf="ticketView === 'kanban'" id="kanban-board">
+        <div class="kanban-column" *ngFor="let col of kanbanColumns" [ngClass]="col.colorClass">
+          <div class="kanban-col-header">
+            <span class="kanban-col-dot"></span>
+            <h4 class="kanban-col-title">{{ col.label }}</h4>
+            <span class="kanban-col-count">{{ getKanbanColumn(col.key).length }}</span>
+          </div>
+          <div class="kanban-cards-list">
+            <div *ngFor="let t of getKanbanColumn(col.key); trackBy: trackById"
+              class="kanban-card" [class.kanban-critical]="t.priorite === 'CRITIQUE'"
+              (click)="openTicketDetail(t)">
+              <div class="kc-top">
+                <span class="kc-id">#{{ t.id }}</span>
+                <span class="priority-badge sm" [ngClass]="getPrioriteClass(t.priorite)">{{ t.priorite }}</span>
+              </div>
+              <p class="kc-title">{{ t.titre }}</p>
+              <p class="kc-desc">{{ t.description | slice:0:80 }}{{ (t.description?.length ?? 0) > 80 ? '…' : '' }}</p>
+              <div class="kc-meta">
+                <div class="kc-user">
+                  <div class="user-mini-avatar xs">{{ t.demandeur_nom?.charAt(0) || '?' }}</div>
+                  <span>{{ t.demandeur_nom || 'N/A' }}</span>
+                </div>
+                <span class="kc-cat">{{ t.categorie || 'Général' }}</span>
+              </div>
+              <div class="kc-footer">
+                <span class="kc-date">{{ getTimeAgo(t.date_creation) }}</span>
+                <div class="kc-actions">
+                  <button class="action-btn btn-start xs" *ngIf="t.statut === 'ASSIGNEE' || t.statut === 'EN_ATTENTE'"
+                    (click)="$event.stopPropagation(); quickStatusChange(t, 'EN_COURS')" title="Prendre en charge">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3" /></svg>
+                  </button>
+                  <button class="action-btn btn-resolve xs" *ngIf="t.statut === 'EN_COURS'"
+                    (click)="$event.stopPropagation(); openTicketDetail(t); detailTab='resolution'" title="Résoudre">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5" /></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="getKanbanColumn(col.key).length === 0" class="kanban-empty">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.5">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>
+              </svg>
+              <span>Aucun ticket</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ══════════════════ NOTIFICATIONS VIEW ══════════════════ -->
+    <div class="content" *ngIf="activeView === 'notifications'">
+      <div class="section-card">
+        <div class="section-header">
+          <h3>
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            Toutes les notifications
+          </h3>
+          <button class="btn-secondary" (click)="markAllRead()" *ngIf="unreadCount > 0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 7 17l-5-5" />
+              <path d="m22 10-7.5 8.5" />
+              <path d="m2 10 7.5 8.5" />
+            </svg>
+            Tout marquer comme lu
+          </button>
+        </div>
+        <div class="notif-full-list">
+          <div *ngFor="let n of notifications; trackBy: trackById" class="notif-full-item" [class.unread]="n.lu === 0"
+            (click)="markAsRead(n)">
+            <div class="nf-icon" [class.nf-unread]="n.lu === 0">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+              </svg>
+            </div>
+            <div class="nf-body">
+              <h4>{{ n.titre }}</h4>
+              <p>{{ n.message }}</p>
+              <span class="nf-time">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                {{ getTimeAgo(n.date_creation) }}
+              </span>
+            </div>
+            <div class="nf-status">
+              <span class="read-dot" [class.unread-dot]="n.lu === 0"></span>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="notifications.length === 0" class="empty-state">
+          <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+          </svg>
+          <p>Aucune notification</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════════════════════ DETAIL MODAL ═══════════════════════ -->
+<div class="modal-overlay" *ngIf="showDetailModal && selectedTicket" (click)="closeDetail()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+
+    <!-- Modal Header -->
+    <div class="modal-header">
+      <div class="mh-left">
+        <h3>
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+            <path d="M13 13h3" />
+            <path d="M13 9h3" />
+            <path d="M9 13h.01" />
+            <path d="M9 9h.01" />
+          </svg>
+          Ticket #{{ selectedTicket.id }}
+        </h3>
+        <p class="mh-title">{{ selectedTicket.titre }}</p>
+      </div>
+      <div class="mh-right">
+        <span class="priority-badge lg" [ngClass]="getPrioriteClass(selectedTicket.priorite)">
+          {{ selectedTicket.priorite }}
+        </span>
+        <span class="status-pill lg" [ngClass]="getStatutClass(selectedTicket.statut)">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin"
+            *ngIf="selectedTicket.statut === 'EN_COURS'">
+            <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+          </svg>
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            *ngIf="selectedTicket.statut !== 'EN_COURS'">
+            <circle cx="12" cy="12" r="10" />
+          </svg>
+          {{ getStatutLabel(selectedTicket.statut) }}
+        </span>
+        <button class="modal-close" (click)="closeDetail()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18" />
+            <path d="m6 6 12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Tabs -->
+    <div class="modal-tabs">
+      <button type="button" class="tab-btn" [class.active]="detailTab === 'info'" (click)="switchTab('info')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M12 16v-4" />
+          <path d="M12 8h.01" />
+        </svg>
+        Informations
+      </button>
+      <button type="button" class="tab-btn" [class.active]="detailTab === 'comments'" (click)="switchTab('comments')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+        Commentaires
+        <span class="tab-count" *ngIf="ticketComments && ticketComments.length > 0">{{ ticketComments.length }}</span>
+      </button>
+      <button type="button" class="tab-btn" [class.active]="detailTab === 'history'" (click)="switchTab('history')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 3v5h5" />
+          <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
+          <path d="M12 7v5l4 2" />
+        </svg>
+        Historique
+        <span class="tab-count" *ngIf="ticketHistory && ticketHistory.length > 0">{{ ticketHistory.length }}</span>
+      </button>
+      <button type="button" class="tab-btn" [class.active]="detailTab === 'resolution'" (click)="switchTab('resolution')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+        </svg>
+        Résolution
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="modal-body">
+
+      <!-- TAB: Info -->
+      <div [hidden]="detailTab !== 'info'" class="tab-content">
+        <div class="info-panels">
+          <div class="info-panel">
+            <h4>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
+                <polyline points="14 2 14 8 20 8" />
+              </svg>
+              Détails de la demande
+            </h4>
+            <div class="info-field">
+              <label>Demandeur</label>
+              <span>{{ selectedTicket.demandeur_nom || 'N/A' }}</span>
+            </div>
+            <div class="info-field">
+              <label>Catégorie</label>
+              <span class="cat-badge">{{ selectedTicket.categorie || 'Général' }}</span>
+            </div>
+            <div class="info-field">
+              <label>Date de création</label>
+              <span>{{ selectedTicket.date_creation | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="info-field" *ngIf="selectedTicket.date_resolution">
+              <label>Date de résolution</label>
+              <span>{{ selectedTicket.date_resolution | date:'dd/MM/yyyy HH:mm' }}</span>
+            </div>
+            <div class="info-field" *ngIf="selectedTicket.description">
+              <label>Description</label>
+              <p class="description-text">{{ selectedTicket.description }}</p>
+            </div>
+          </div>
+
+          <div class="info-panel" *ngIf="selectedTicket.marque">
+            <h4>
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="20" height="14" x="2" y="3" rx="2" />
+                <line x1="8" x2="16" y1="21" y2="21" />
+                <line x1="12" x2="12" y1="17" y2="21" />
+              </svg>
+              Équipement
+            </h4>
+            <div class="info-field">
+              <label>Marque</label>
+              <span>{{ selectedTicket.marque }}</span>
+            </div>
+            <div class="info-field">
+              <label>Modèle</label>
+              <span>{{ selectedTicket.modele }}</span>
+            </div>
+            <div class="info-field" *ngIf="selectedTicket.localisation">
+              <label>Localisation</label>
+              <span>{{ selectedTicket.localisation }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Actions in Info Tab -->
+        <div class="quick-actions" *ngIf="selectedTicket.statut !== 'FERME' && selectedTicket.statut !== 'RESOLU'">
+          <h4>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+            </svg>
+            Actions rapides
+          </h4>
+          <div class="qa-buttons">
+            <button type="button" class="qa-btn qa-start"
+              *ngIf="selectedTicket.statut === 'ASSIGNEE' || selectedTicket.statut === 'EN_ATTENTE'"
+              (click)="quickStatusChange(selectedTicket, 'EN_COURS'); selectedTicket!.statut = 'EN_COURS'">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              Prendre en charge
+            </button>
+            <button type="button" class="qa-btn qa-resolve" (click)="switchTab('resolution')">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+              Résoudre le ticket
+            </button>
+            <button type="button" class="qa-btn qa-comment" (click)="switchTab('comments')">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              Ajouter un commentaire
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Comments -->
+      <div [hidden]="detailTab !== 'comments'" class="tab-content">
+
+        <!-- Comment Form -->
+        <div class="comment-form-premium">
+          <div class="cf-header">
+            <div class="cf-avatar-user">{{ currentUser?.nom_complet?.charAt(0) || 'T' }}</div>
+            <div class="cf-form-body">
+              <!-- Type Toggle -->
+              <div class="cf-type-toggle">
+                <button class="cf-type-pill" [class.active-comment]="commentType === 'commentaire'"
+                  (click)="commentType = 'commentaire'" id="type-comment-btn">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  Commentaire
+                </button>
+                <button class="cf-type-pill" [class.active-rapport]="commentType === 'rapport'"
+                  (click)="commentType = 'rapport'" id="type-rapport-btn">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  Rapport d'intervention
+                </button>
+              </div>
+
+              <!-- Textarea -->
+              <div class="cf-textarea-wrap" [class.wrap-rapport]="commentType === 'rapport'">
+                <textarea [(ngModel)]="newComment" id="comment-input"
+                  [placeholder]="commentType === 'rapport'
+                    ? '📋 Rapport d\'intervention :\n\n• Problème constaté : \n• Actions effectuées : \n• Résultat : '
+                    : 'Ajoutez un commentaire sur ce ticket...'"
+                  class="cf-textarea" rows="5" maxlength="2000"></textarea>
+                <div class="cf-char-count">
+                  <span [class.near-limit]="newComment.length > 1800">{{ newComment.length }}/2000</span>
+                </div>
+              </div>
+
+              <!-- Submit row -->
+              <div class="cf-submit-row">
+                <span class="cf-hint" *ngIf="commentType === 'rapport'">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                  Ce rapport sera visible dans l'historique du ticket
+                </span>
+                <button class="btn-send-comment" (click)="addComment()"
+                  [disabled]="!newComment.trim()" id="send-comment-btn"
+                  [class.btn-rapport]="commentType === 'rapport'">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2"><line x1="22" x2="11" y1="2" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  {{ commentType === 'rapport' ? 'Envoyer le rapport' : 'Envoyer' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comment List -->
+        <div class="comments-list-premium">
+          <div class="cl-count" *ngIf="ticketComments.length > 0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            {{ ticketComments.length }} {{ ticketComments.length === 1 ? 'message' : 'messages' }}
+          </div>
+          <div *ngFor="let c of ticketComments; trackBy: trackById" class="comment-item-premium"
+            [class.is-rapport]="c.type === 'rapport'">
+            <div class="cip-left">
+              <div class="cip-avatar" [class.avatar-rapport]="c.type === 'rapport'">
+                {{ c.auteur_nom ? c.auteur_nom.charAt(0).toUpperCase() : '?' }}
+              </div>
+              <div class="cip-line"></div>
+            </div>
+            <div class="cip-body">
+              <div class="cip-header">
+                <span class="cip-author">{{ c.auteur_nom }}</span>
+                <span class="cip-rapport-badge" *ngIf="c.type === 'rapport'">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  Rapport
+                </span>
+                <span class="cip-time">{{ getTimeAgo(c.date_creation) }}</span>
+              </div>
+              <div class="cip-content">{{ c.contenu }}</div>
+            </div>
+          </div>
+          <div *ngIf="ticketComments.length === 0" class="empty-state small">
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="1.5">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+            </svg>
+            <p>Aucun commentaire pour ce ticket</p>
+            <span>Soyez le premier à commenter ↑</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: History -->
+      <div [hidden]="detailTab !== 'history'" class="tab-content">
+        <div class="timeline compact">
+          <div *ngFor="let h of ticketHistory; trackBy: trackById" class="timeline-item">
+            <div class="timeline-dot" [ngClass]="{
+              'dot-status': h.action === 'Changement de statut',
+              'dot-comment': h.action === 'Commentaire ajouté',
+              'dot-report': h.action && h.action.includes('Rapport')
+            }"></div>
+            <div class="timeline-content">
+              <div class="tl-header">
+                <span class="tl-action">{{ h.action }}</span>
+                <span class="tl-time">{{ getTimeAgo(h.date_action) }}</span>
+              </div>
+              <span class="tl-author">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                {{ h.auteur_nom }}
+              </span>
+              <div class="tl-status-change" *ngIf="h.ancien_statut && h.nouveau_statut">
+                <span class="status-pill sm" [ngClass]="getStatutClass(h.ancien_statut)">{{
+                  getStatutLabel(h.ancien_statut) }}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14" />
+                  <path d="m12 5 7 7-7 7" />
+                </svg>
+                <span class="status-pill sm" [ngClass]="getStatutClass(h.nouveau_statut)">{{
+                  getStatutLabel(h.nouveau_statut) }}</span>
+              </div>
+              <p class="tl-details" *ngIf="h.details">{{ h.details }}</p>
+            </div>
+          </div>
+        </div>
+        <div *ngIf="ticketHistory.length === 0" class="empty-state small">
+          <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v5h5" />
+            <path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" />
+            <path d="M12 7v5l4 2" />
+          </svg>
+          <p>Aucun historique pour ce ticket</p>
+        </div>
+      </div>
+
+      <!-- TAB: Resolution -->
+      <div [hidden]="detailTab !== 'resolution'" class="tab-content">
+
+        <!-- AI Suggestions Banner -->
+        <div class="ai-suggestions-premium">
+          <div class="ai-sugg-header">
+            <div class="ai-sugg-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>
+            </div>
+            <div>
+              <h4>Suggestions IA — <em>{{ selectedTicket.categorie }}</em></h4>
+              <span>Cliquez pour insérer dans "Solution"</span>
+            </div>
+          </div>
+          <div class="suggestions-grid-premium">
+            <button *ngFor="let sol of getSolutions(selectedTicket.categorie); let i = index"
+              class="sugg-chip" (click)="resolution.solution = sol" type="button">
+              <span class="sugg-num">{{ i + 1 }}</span>
+              <span class="sugg-text">{{ sol }}</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2" class="sugg-arrow"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Resolution Form Premium -->
+        <div class="resolution-form-premium">
+          <div class="rfp-header">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <h4>Rapport de résolution</h4>
+            <span class="rfp-required-note"><span class="req-star">*</span> Champs obligatoires</span>
+          </div>
+
+          <div class="rfp-fields">
+
+            <!-- Diagnostic -->
+            <div class="rfp-field" [class.rfp-filled]="resolution.diagnostic?.trim()">
+              <label class="rfp-label" for="diagnostic-input">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
+                Diagnostic effectué <span class="req-star">*</span>
+                <span class="rfp-status-dot" *ngIf="resolution.diagnostic?.trim()">✓</span>
+              </label>
+              <textarea [(ngModel)]="resolution.diagnostic" id="diagnostic-input"
+                placeholder="Ex: Le serveur ne répond plus suite à une surcharge mémoire. Analyse des logs effectuée à 14h30..."
+                class="rfp-textarea" rows="4"></textarea>
+              <div class="rfp-field-hint">Décrivez le problème constaté et l'analyse effectuée</div>
+            </div>
+
+            <!-- Solution -->
+            <div class="rfp-field" [class.rfp-filled]="resolution.solution?.trim()">
+              <label class="rfp-label" for="solution-input">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                Solution apportée <span class="req-star">*</span>
+                <span class="rfp-status-dot" *ngIf="resolution.solution?.trim()">✓</span>
+              </label>
+              <textarea [(ngModel)]="resolution.solution" id="solution-input"
+                placeholder="Ex: Redémarrage du service Apache et augmentation de la mémoire virtuelle de 4Go à 8Go..."
+                class="rfp-textarea" rows="4"></textarea>
+              <div class="rfp-field-hint">Décrivez l'action corrective et le résultat obtenu</div>
+            </div>
+
+            <!-- Notes additionnelles -->
+            <div class="rfp-field optional" [class.rfp-filled]="resolution.commentaire?.trim()">
+              <label class="rfp-label" for="resolution-comment">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Notes additionnelles <span class="optional-tag">optionnel</span>
+              </label>
+              <textarea [(ngModel)]="resolution.commentaire" id="resolution-comment"
+                placeholder="Recommandations, actions préventives, informations complémentaires..."
+                class="rfp-textarea short" rows="3"></textarea>
+            </div>
+
+          </div>
+
+          <!-- Validation hint -->
+          <div class="rfp-validation-msg" *ngIf="!resolution.diagnostic?.trim() || !resolution.solution?.trim()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            Remplissez le <strong>Diagnostic</strong> et la <strong>Solution</strong> pour marquer le ticket résolu
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Modal Footer — résolution -->
+    <div class="modal-footer modal-footer-premium" *ngIf="detailTab === 'resolution'">
+      <button class="mfp-btn mfp-cancel" (click)="closeDetail()" id="cancel-resolution-btn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        Annuler
+      </button>
+      <div class="mfp-right-btns">
+        <button class="mfp-btn mfp-save" (click)="saveResolution('EN_COURS')"
+          [disabled]="isLoading" id="save-draft-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span *ngIf="!isLoading">Enregistrer (en cours)</span>
+          <span *ngIf="isLoading" class="btn-loading">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" class="spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            Sauvegarde...
+          </span>
+        </button>
+        <button class="mfp-btn mfp-resolve" (click)="saveResolution('RESOLU')"
+          [disabled]="isLoading || !resolution.solution.trim() || !resolution.diagnostic.trim()"
+          id="mark-resolved-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          <span *ngIf="!isLoading">✓ Marquer comme résolu</span>
+          <span *ngIf="isLoading" class="btn-loading">
+            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" class="spin"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            Résolution...
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ STATUS MODAL ═══════════════════════ -->
+<div class="modal-overlay" *ngIf="showStatusModal && selectedTicket" (click)="showStatusModal = false">
+  <div class="modal-sm" (click)="$event.stopPropagation()">
+    <div class="modal-header compact">
+      <h3>
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m16 3 4 4-4 4" />
+          <path d="M20 7H4" />
+          <path d="m8 21-4-4 4-4" />
+          <path d="M4 17h16" />
+        </svg>
+        Modifier le statut
+      </h3>
+      <button class="modal-close" (click)="showStatusModal = false">
+        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="status-ticket-info">Ticket #{{ selectedTicket.id }} — {{ selectedTicket.titre }}</p>
+
+      <div class="status-options">
+        <label class="status-option" *ngFor="let s of ['EN_ATTENTE', 'EN_COURS', 'RESOLU', 'FERME']"
+          [class.selected]="newStatus === s" (click)="newStatus = s">
+          <div class="so-radio" [class.checked]="newStatus === s"></div>
+          <span class="status-pill" [ngClass]="getStatutClass(s)">
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="spin"
+              *ngIf="s === 'EN_COURS'">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+            </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+              *ngIf="s !== 'EN_COURS'">
+              <circle cx="12" cy="12" r="10" />
+            </svg>
+            {{ getStatutLabel(s) }}
+          </span>
+        </label>
+      </div>
+
+      <div class="form-group" style="margin-top: 16px;">
+        <label>Note (optionnel)</label>
+        <textarea [(ngModel)]="statusNote" placeholder="Ajoutez une note sur ce changement..."
+          class="form-textarea short"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-ghost" (click)="showStatusModal = false">Annuler</button>
+      <button class="btn-primary" (click)="updateStatus()" [disabled]="isLoading">
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+        Confirmer
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ TOAST ═══════════════════════ -->
+<div class="toast" *ngIf="showToast" [ngClass]="'toast-' + toastType">
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" *ngIf="toastType === 'success'">
+    <circle cx="12" cy="12" r="10" />
+    <path d="m9 12 2 2 4-4" />
+  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" *ngIf="toastType === 'error'">
+    <circle cx="12" cy="12" r="10" />
+    <line x1="12" x2="12" y1="8" y2="12" />
+    <line x1="12" x2="12.01" y1="16" y2="16" />
+  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" *ngIf="toastType === 'info'">
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 16v-4" />
+    <path d="M12 8h.01" />
+  </svg>
+  <span>{{ toastMessage }}</span>
+  <button class="toast-close" (click)="showToast = false">
+    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  </button>
+</div>

@@ -1,0 +1,25 @@
+<div class="login-container">
+  <div class="logo-section">
+    <img src="logcp.png" alt="OCP Logo" class="ocp-logo">
+    <h2>Plateforme de Gestion des Incidents Techniques</h2>
+  </div>
+
+  <div class="spaces-buttons">
+    <button [routerLink]="['/login']" [queryParams]="{ space: 'technicien' }" class="space-btn btn-technicien">
+      👤 Espace Technicien
+    </button>
+    
+    <button [routerLink]="['/login']" [queryParams]="{ space: 'demandeur' }" class="space-btn btn-demandeur">
+      👤 Espace Demandeur
+    </button>
+    
+    <button [routerLink]="['/login']" [queryParams]="{ space: 'admin' }" class="space-btn btn-admin">
+      👤 Espace Administrateur
+    </button>
+  </div>
+
+  <div class="footer-text">
+    <p>© 2026 OCP Group. Tous droits réservés.</p>
+    <p>Version 1.0.0</p>
+  </div>
+</div>

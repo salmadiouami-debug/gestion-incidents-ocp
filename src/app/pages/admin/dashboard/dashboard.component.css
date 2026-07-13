@@ -1,0 +1,599 @@
+/* ========================================================================== */
+/* 1. LAYOUT GÉNÉRAL - Sidebar ne touche PAS le footer                        */
+/* ========================================================================== */
+
+.dashboard-wrapper {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background-color: #f8fafc;
+}
+
+/* Sidebar indépendante - ne touche pas le footer */
+.sidebar-panel {
+  width: 4.5rem;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #0d2137 0%, #1a3a5c 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.25rem 0;
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 50;
+  box-shadow: 4px 0 20px rgba(0,0,0,0.2);
+  flex-shrink: 0;
+}
+
+/* Main content avec margin-left pour laisser place à la sidebar */
+.main-content-panel {
+  flex: 1;
+  padding: 2rem;
+  margin-left: 64px; /* ← espace pour la sidebar fixed (64px) */
+  box-sizing: border-box;
+  min-height: 100vh;
+}
+
+/* ========================================================================== */
+/* 2. SIDEBAR STYLES                                                          */
+/* ========================================================================== */
+
+.logo-box {
+  width: 2.5rem;
+  height: 2.5rem;
+  background: linear-gradient(135deg, #10a54a, #0d7a38);
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 15px rgba(16,165,74,0.3);
+}
+
+.nav-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  width: 100%;
+  flex: 1;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.nav-container::-webkit-scrollbar {
+  display: none;
+}
+
+.sidebar-item {
+  width: 100%;
+  height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.45);
+  font-size: 1.1rem;
+  transition: all 0.2s ease;
+  position: relative;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.sidebar-item:hover {
+  color: #ffffff;
+  background: rgba(255,255,255,0.08);
+}
+
+/* Barre verte active */
+.sidebar-item.active {
+  color: #10a54a;
+  background: rgba(16,165,74,0.12);
+  border-left-color: #10a54a;
+}
+
+/* Badge notification */
+.notification-badge {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.7rem;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  background: #ef4444;
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 700;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border: 1.5px solid #0d2137;
+  animation: pulse-badge 2s infinite;
+}
+
+@keyframes pulse-badge {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+.user-avatar {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10a54a, #1e88e5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.user-avatar:hover {
+  transform: scale(1.1);
+}
+
+/* ========================================================================== */
+/* 3. DASHBOARD MODIFIÉ - Style moderne et propre                              */
+/* ========================================================================== */
+
+/* Header du dashboard */
+.dashboard-header {
+  margin-bottom: 1.5rem;
+}
+
+.dashboard-header h1 {
+  font-size: 1.875rem;
+  font-weight: 800;
+  color: #1e293b;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.25rem;
+}
+
+.dashboard-header p {
+  color: #64748b;
+  font-size: 0.95rem;
+}
+
+/* Time filter bar amélioré */
+.time-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  background-color: #ffffff;
+  border-radius: 0.75rem;
+  padding: 0.25rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.time-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #64748b;
+  transition: all 0.2s ease;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.time-btn:hover {
+  background-color: #f1f5f9;
+  color: #334155;
+}
+
+.time-btn.active {
+  background: linear-gradient(135deg, #059669, #10a54a);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(5, 150, 105, 0.3);
+}
+
+/* Status dot */
+.pulse-dot {
+  animation: pulse 2s infinite;
+  box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+/* ========================================================================== */
+/* 4. ALERTES - Design amélioré                                               */
+/* ========================================================================== */
+
+.alert-card {
+  background: linear-gradient(135deg, #fef2f2 0%, #fff7ed 100%);
+  border: 1px solid #fecaca;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.alert-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.alert-card-header .icon-box {
+  width: 2.5rem;
+  height: 2.5rem;
+  background: linear-gradient(135deg, #fee2e2, #fecaca);
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.alert-card-header .icon-box i {
+  color: #dc2626;
+  font-size: 1.125rem;
+}
+
+.alert-card-header h2 {
+  color: #991b1b;
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.alert-card-header p {
+  color: #dc2626;
+  font-size: 0.875rem;
+}
+
+.alert-item {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(8px);
+  border-radius: 0.75rem;
+  padding: 0.875rem 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-left: 3px solid #fbbf24;
+  margin-bottom: 0.75rem;
+  transition: all 0.2s ease;
+}
+
+.alert-item:hover {
+  background: rgba(255, 255, 255, 0.9);
+  transform: translateX(4px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.alert-item:last-child {
+  margin-bottom: 0;
+}
+
+.alert-item.critical {
+  border-left-color: #ef4444;
+  background: rgba(254, 242, 242, 0.7);
+}
+
+.alert-item.critical:hover {
+  background: rgba(254, 242, 242, 0.9);
+}
+
+.alert-item i {
+  margin-top: 0.125rem;
+  font-size: 0.875rem;
+}
+
+.alert-item p {
+  color: #475569;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.alert-item strong {
+  color: #1e293b;
+  font-weight: 600;
+}
+
+/* ========================================================================== */
+/* 5. KPI CARDS - Design moderne avec glassmorphism                           */
+/* ========================================================================== */
+
+.kpi-card-box {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-card-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #3b82f6, #10b981, #f59e0b, #8b5cf6);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.kpi-card-box:hover::before {
+  opacity: 1;
+}
+
+.kpi-card-box:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.1);
+  border-color: #cbd5e1;
+}
+
+.kpi-icon-wrapper {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.875rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s ease;
+}
+
+.kpi-card-box:hover .kpi-icon-wrapper {
+  transform: scale(1.1) rotate(5deg);
+}
+
+.kpi-card-box .trend-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.5rem;
+  background: #f0fdf4;
+  color: #16a34a;
+}
+
+.kpi-card-box .trend-badge.down {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.kpi-card-box p:first-of-type {
+  color: #64748b;
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin-top: 0.75rem;
+  margin-bottom: 0.25rem;
+}
+
+.kpi-card-box p:last-of-type {
+  color: #1e293b;
+  font-size: 1.875rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+/* Progress bar */
+.progress-bar-bg {
+  margin-top: 1rem;
+  height: 0.375rem;
+  background-color: #f1f5f9;
+  border-radius: 9999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ========================================================================== */
+/* 6. CHARTS - Design amélioré                                                */
+/* ========================================================================== */
+
+.chart-card-box {
+  background: #ffffff;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  border: 1px solid #e2e8f0;
+  transition: all 0.3s ease;
+}
+
+.chart-card-box:hover {
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.08);
+  border-color: #cbd5e1;
+}
+
+.chart-title {
+  color: #334155;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 1.25rem;
+  text-align: center;
+  position: relative;
+  padding-bottom: 0.75rem;
+}
+
+.chart-title::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, #10b981, #3b82f6);
+  border-radius: 2px;
+}
+
+.chart-canvas-container {
+  position: relative;
+  height: 280px;
+}
+
+/* ========================================================================== */
+/* 7. FOOTER - Séparé du dashboard (pas collé à la sidebar)                   */
+/* ========================================================================== */
+
+.footer-section {
+  margin-left: 4.5rem; /* ← aligné avec le main content */
+  background: linear-gradient(135deg, #0f2a1f 0%, #1a3a2f 100%);
+  padding: 3rem 2rem;
+  color: #e2e8f0;
+}
+
+.footer-section .footer-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3rem;
+}
+
+.footer-section .footer-bottom {
+  margin-left: 4.5rem;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding: 1.5rem 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #94a3b8;
+  font-size: 0.875rem;
+}
+
+/* ========================================================================== */
+/* 8. RESPONSIVE                                                              */
+/* ========================================================================== */
+
+@media (max-width: 1024px) {
+  .main-content-panel {
+    padding: 1.5rem;
+  }
+
+  .footer-section .footer-content {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar-panel {
+    width: 3.5rem;
+  }
+
+  .main-content-panel {
+    margin-left: 3.5rem;
+    padding: 1rem;
+  }
+
+  .footer-section,
+  .footer-section .footer-bottom {
+    margin-left: 3.5rem;
+  }
+
+  .footer-section .footer-content {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .dashboard-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .kpi-card-box p:last-of-type {
+    font-size: 1.5rem;
+  }
+}
+
+/* ========================================================================== */
+/* 9. UTILITAIRES                                                             */
+/* ========================================================================== */
+
+.grid {
+  display: grid;
+}
+
+.grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+
+@media (min-width: 768px) {
+  .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .lg\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lg\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.gap-5 { gap: 1.25rem; }
+.gap-6 { gap: 1.5rem; }
+
+.flex { display: flex; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: 0.5rem; }
+.gap-3 { gap: 0.75rem; }
+
+.mb-1 { margin-bottom: 0.25rem; }
+.mb-2 { margin-bottom: 0.5rem; }
+.mb-8 { margin-bottom: 2rem; }
+.mt-6 { margin-top: 1.5rem; }
+
+.text-sm { font-size: 0.875rem; }
+.text-lg { font-size: 1.125rem; }
+.text-3xl { font-size: 1.875rem; }
+
+.font-bold { font-weight: 700; }
+.font-medium { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+
+.text-gray-500 { color: #64748b; }
+.text-gray-800 { color: #1e293b; }
+.text-emerald-600 { color: #059669; }
+
+.bg-emerald-500 { background-color: #10b981; }
+.rounded-full { border-radius: 9999px; }
+
+.w-2 { width: 0.5rem; }
+.h-2 { height: 0.5rem; }

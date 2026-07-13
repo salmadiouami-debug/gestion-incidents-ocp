@@ -1,0 +1,348 @@
+<div class="stats-page">
+
+  <!-- ===== HERO SECTION ===== -->
+  <section class="stats-hero">
+    <div class="hero-particles" id="statsParticles"></div>
+    <div class="hero-bg-shapes">
+      <div class="shape shape-1"></div>
+      <div class="shape shape-2"></div>
+      <div class="shape shape-3"></div>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot"></span>
+        Données {{ currentYear }}
+      </div>
+      <h1 class="hero-title">
+        Statistiques de
+        <span class="title-highlight">Production</span>
+      </h1>
+      <p class="hero-subtitle">
+        Visualisation en temps réel de la production, distribution et exportation 
+        du phosphate à travers les sites industriels du Maroc
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== KPI CARDS ===== -->
+  <section class="kpi-section">
+    <div class="container">
+      <div class="kpi-grid">
+        <div class="kpi-card animate-on-scroll">
+          <div class="kpi-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="kpi-value">{{ totalProduction }}<span class="unit">Mt</span></div>
+          <div class="kpi-label">Production Totale</div>
+          <div class="kpi-trend up">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+              <polyline points="17 6 23 6 23 12"/>
+            </svg>
+            +12.5% vs {{ currentYear - 1 }}
+          </div>
+        </div>
+
+        <div class="kpi-card animate-on-scroll">
+          <div class="kpi-icon icon-export">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M2 12h20M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+            </svg>
+          </div>
+          <div class="kpi-value">{{ totalExport }}<span class="unit">Mt</span></div>
+          <div class="kpi-label">Volume Exporté</div>
+          <div class="kpi-trend up">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+              <polyline points="17 6 23 6 23 12"/>
+            </svg>
+            +8.3% vs {{ currentYear - 1 }}
+          </div>
+        </div>
+
+        <div class="kpi-card animate-on-scroll">
+          <div class="kpi-icon icon-employees">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+            </svg>
+          </div>
+          <div class="kpi-value">{{ totalEmployees | number }}<span class="unit">+</span></div>
+          <div class="kpi-label">Employés</div>
+          <div class="kpi-trend up">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/>
+              <polyline points="17 6 23 6 23 12"/>
+            </svg>
+            +5.2% vs {{ currentYear - 1 }}
+          </div>
+        </div>
+
+        <div class="kpi-card animate-on-scroll">
+          <div class="kpi-icon icon-share">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+            </svg>
+          </div>
+          <div class="kpi-value">{{ globalMarketShare }}<span class="unit">%</span></div>
+          <div class="kpi-label">Part Mondiale</div>
+          <div class="kpi-trend stable">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Stable
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PRODUCTION CHART ===== -->
+  <section class="chart-section">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <span class="section-badge">📊 Analyse</span>
+        <h2 class="section-title">Production Mensuelle <span>{{ currentYear }}</span></h2>
+        <p class="section-desc">Volume de phosphate produit par mois en millions de tonnes</p>
+      </div>
+
+      <div class="chart-card animate-on-scroll">
+        <div class="chart-legend">
+          <div class="legend-item">
+            <span class="legend-dot dot-production"></span>
+            <span>Production Totale</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot dot-export"></span>
+            <span>Export</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot dot-local"></span>
+            <span>Marché Local</span>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <div class="chart-bars">
+            @for (bar of chartBars; track bar.month) {
+              <div class="bar-group">
+                <div class="bar-wrapper">
+                  <div class="bar-tooltip">
+                    <strong>{{ bar.month }}</strong>
+                    <span>{{ bar.value }} Mt</span>
+                  </div>
+                  <div class="bar bar-production" [style.height.%]="bar.height"></div>
+                </div>
+                <div class="bar-label">{{ bar.month }}</div>
+              </div>
+            }
+          </div>
+          <div class="chart-y-axis">
+            <span>5</span>
+            <span>4</span>
+            <span>3</span>
+            <span>2</span>
+            <span>1</span>
+            <span>0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SITES MAP / CARDS ===== -->
+  <section class="sites-section">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <span class="section-badge">🏭 Sites</span>
+        <h2 class="section-title">Sites de <span>Production</span></h2>
+        <p class="section-desc">Répartition géographique et performance des sites industriels</p>
+      </div>
+
+      <div class="sites-grid">
+        @for (site of sites; track site.name) {
+          <div class="site-card animate-on-scroll">
+            <div class="site-header">
+              <div class="site-info">
+                <h3 class="site-name">{{ site.name }}</h3>
+                <span class="site-city">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  {{ site.city }}
+                </span>
+              </div>
+              <div class="site-status" [style.color]="getStatusColor(site.status)">
+                <span class="status-dot" [style.background]="getStatusColor(site.status)"></span>
+                {{ getStatusLabel(site.status) }}
+              </div>
+            </div>
+
+            <div class="site-metrics">
+              <div class="metric">
+                <span class="metric-value">{{ site.production }}<small>Mt</small></span>
+                <span class="metric-label">Production</span>
+              </div>
+              <div class="metric">
+                <span class="metric-value">{{ site.capacity }}<small>Mt</small></span>
+                <span class="metric-label">Capacité</span>
+              </div>
+              <div class="metric">
+                <span class="metric-value">{{ site.employees | number }}</span>
+                <span class="metric-label">Employés</span>
+              </div>
+            </div>
+
+            <div class="efficiency-bar">
+              <div class="efficiency-label">
+                <span>Efficacité</span>
+                <span>{{ site.efficiency }}%</span>
+              </div>
+              <div class="efficiency-track">
+                <div class="efficiency-fill" [style.width.%]="site.efficiency"></div>
+              </div>
+            </div>
+
+            <div class="capacity-bar">
+              <div class="capacity-label">
+                <span>Utilisation</span>
+                <span>{{ ((site.production / site.capacity) * 100).toFixed(0) }}%</span>
+              </div>
+              <div class="capacity-track">
+                <div class="capacity-fill" [style.width.%]="(site.production / site.capacity) * 100"></div>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== EXPORT DESTINATIONS ===== -->
+  <section class="export-section">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <span class="section-badge">🌍 Export</span>
+        <h2 class="section-title">Destinations <span>d'Export</span></h2>
+        <p class="section-desc">Répartition géographique des exportations de phosphate OCP</p>
+      </div>
+
+      <div class="export-grid">
+        <div class="export-chart animate-on-scroll">
+          <div class="donut-container">
+            <svg viewBox="0 0 200 200" class="donut-svg">
+              @for (dest of destinations; track dest.country; let i = $index) {
+                <circle 
+                  class="donut-segment"
+                  cx="100" cy="100" r="80"
+                  fill="none"
+                  stroke-width="25"
+                  [attr.stroke-dasharray]="(dest.percentage / 100) * 502 + ' 502'"
+                  [attr.stroke-dashoffset]="-getPreviousPercentages(i)"
+                  [attr.stroke]="getDonutColor(i)"
+                />
+              }
+              <text x="100" y="95" text-anchor="middle" class="donut-center-value">38.7</text>
+              <text x="100" y="115" text-anchor="middle" class="donut-center-label">Millions t</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="export-legend animate-on-scroll">
+          @for (dest of destinations; track dest.country; let i = $index) {
+            <div class="legend-row">
+              <div class="legend-flag">{{ dest.flag }}</div>
+              <div class="legend-info">
+                <div class="legend-name">{{ dest.country }}</div>
+                <div class="legend-bar-track">
+                  <div class="legend-bar-fill" [style.width.%]="dest.percentage" [style.background]="getDonutColor(i)"></div>
+                </div>
+              </div>
+              <div class="legend-percent">{{ dest.percentage }}%</div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== MAROC MAP SECTION ===== -->
+  <section class="map-section">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <span class="section-badge">🗺️ Carte</span>
+        <h2 class="section-title">Distribution <span>Géographique</span></h2>
+        <p class="section-desc">Localisation des principaux sites de production et ports d'exportation</p>
+      </div>
+
+      <div class="map-card animate-on-scroll">
+        <div class="map-visual">
+          <div class="morocco-map">
+            <div class="map-coastline"></div>
+            <div class="map-border"></div>
+
+            @for (site of sites; track site.name) {
+              <div 
+                class="map-pin" 
+                [style.left]="getPinLeft(site.coordinates.lng)"
+                [style.top]="getPinTop(site.coordinates.lat)"
+              >
+                <div class="pin-dot" [style.background]="getStatusColor(site.status)"></div>
+                <div class="pin-pulse" [style.background]="getStatusColor(site.status)"></div>
+                <div class="pin-label">{{ site.name }}</div>
+              </div>
+            }
+
+            <!-- Port markers -->
+            <div class="map-port" style="left: 52%; top: 28%;">
+              <div class="port-icon">⚓</div>
+              <div class="port-label">Casablanca</div>
+            </div>
+            <div class="map-port" style="left: 38%; top: 48%;">
+              <div class="port-icon">⚓</div>
+              <div class="port-label">Safi</div>
+            </div>
+            <div class="map-port" style="left: 58%; top: 36%;">
+              <div class="port-icon">⚓</div>
+              <div class="port-label">Jorf Lasfar</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="map-legend">
+          <div class="map-legend-title">Légende</div>
+          <div class="map-legend-item">
+            <span class="legend-pin active"></span>
+            <span>Site Actif</span>
+          </div>
+          <div class="map-legend-item">
+            <span class="legend-pin maintenance"></span>
+            <span>Maintenance</span>
+          </div>
+          <div class="map-legend-item">
+            <span class="legend-pin expansion"></span>
+            <span>En Expansion</span>
+          </div>
+          <div class="map-legend-item">
+            <span class="legend-port">⚓</span>
+            <span>Port d'Export</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="stats-footer">
+    <div class="footer-line"></div>
+    <div class="container">
+      <p>© {{ currentYear }} OCP Group — Statistiques de Production Phosphate</p>
+    </div>
+  </footer>
+
+</div>

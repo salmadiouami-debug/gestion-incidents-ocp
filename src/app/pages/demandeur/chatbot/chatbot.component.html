@@ -1,0 +1,75 @@
+<div class="chatbot-container">
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="bot-info">
+      <span class="status-dot"></span>
+      <h3>Support Intelligent OCP</h3>
+    </div>
+    <span class="badge">RAG + Claude</span>
+  </div>
+
+  <!-- Messages Body -->
+  <div class="chat-messages" #scrollContainer>
+    <div *ngFor="let msg of messages" [ngClass]="['message-wrapper', msg.role]">
+      <div class="avatar">{{ msg.role === 'bot' ? '🤖' : '👤' }}</div>
+      <div class="message-content">
+        <p class="text">{{ msg.content }}</p>
+
+        <!-- Solutions RAG Suggestion (Kaggle Dataset) -->
+        <div *ngIf="msg.solutions && msg.solutions.length > 0" class="solutions-container">
+          <div class="sol-title">📌 Incidents similaires trouvés (Kaggle) :</div>
+          <div *ngFor="let sol of msg.solutions" class="sol-card">
+            <div class="sol-header">
+              <span class="subject">{{ sol.subject }}</span>
+              <span class="conf">Confiance: {{ (sol.confidence * 100) | number:'1.0-0' }}%</span>
+            </div>
+            <p class="answer"><strong>Solution :</strong> {{ sol.answer }}</p>
+            <div class="sol-tags">
+              <span class="tag type">{{ sol.type }}</span>
+              <span class="tag priority" [attr.data-priority]="sol.priority">{{ sol.priority }}</span>
+            </div>
+          </div>
+        </div>
+
+        <span class="time">{{ msg.timestamp | date:'HH:mm' }}</span>
+      </div>
+    </div>
+
+    <!-- Loading Animation -->
+    <div *ngIf="isLoading" class="message-wrapper bot">
+      <div class="avatar">🤖</div>
+      <div class="message-content loading">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulaire / Actions de Validation de Ticket -->
+  <div class="chat-footer">
+    <!-- Si l'IA demande de Confirmer le Ticket -->
+    <div *ngIf="currentStep === 'confirm'" class="confirm-box">
+      <div class="ticket-preview">
+        <h4>📋 Récapitulatif du Ticket à créer :</h4>
+        <p><strong>Titre:</strong> {{ ticketDraft.titre }}</p>
+        <p><strong>Catégorie:</strong> {{ ticketDraft.categorie }}</p>
+        <p><strong>Priorité:</strong> {{ ticketDraft.priorite }}</p>
+      </div>
+      <div class="confirm-actions">
+        <button class="btn btn-confirm" (click)="confirmTicketCreation()">Créer le Ticket</button>
+        <button class="btn btn-cancel" (click)="cancelTicket()">Annuler</button>
+      </div>
+    </div>
+
+    <!-- Input Normal pour écrire -->
+    <form *ngIf="currentStep !== 'confirm'" (ngSubmit)="onSubmit()" class="input-form">
+      <input type="text" [(ngModel)]="newMessage" name="message"
+        placeholder="Décrivez votre problème ici (ex: Panne d'imprimante, Accès VPN)..." autocomplete="off"
+        [disabled]="isLoading" />
+      <button type="submit" [disabled]="!newMessage.trim() || isLoading">
+        <svg viewBox="0 0 24 24">
+          <path d="M2,21L23,12L2,3V10L17,12L2,14V21Z" />
+        </svg>
+      </button>
+    </form>
+  </div>
+</div>

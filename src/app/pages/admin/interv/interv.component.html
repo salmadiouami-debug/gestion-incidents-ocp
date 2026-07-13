@@ -1,0 +1,382 @@
+<div class="dashboard-wrapper">
+  
+  <app-sidebar></app-sidebar>
+
+  <main class="main-content-panel">
+    
+    <!-- Header -->
+    <div class="page-header">
+      <h1 class="page-title">Liste des Interventions</h1>
+      <button class="btn-new" (click)="openModal()">
+        <i class="fas fa-plus"></i>
+        Nouvelle Intervention
+      </button>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-number total">{{ stats.total }}</div>
+        <div class="stat-label">Interventions trouvées<br><span>sur {{ stats.total }} total</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number done">{{ stats.terminees }}</div>
+        <div class="stat-label">Terminées</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number assigned">{{ stats.assignees }}</div>
+        <div class="stat-label">Assignées</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number inprogress">{{ stats.encours }}</div>
+        <div class="stat-label">En cours</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number validated">{{ stats.validees }}</div>
+        <div class="stat-label">Validée</div>
+      </div>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="search-filter-row">
+      <div class="search-box">
+        <i class="fas fa-search search-icon"></i>
+        <input 
+          type="text" 
+          placeholder="Rechercher..." 
+          [(ngModel)]="searchTerm"
+          (input)="filterInterventions()">
+        <button class="btn-clear" *ngIf="searchTerm" (click)="searchTerm=''; filterInterventions()">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <button class="btn-reset" (click)="resetFilters()">
+        <i class="fas fa-undo"></i>
+        Réinitialiser
+      </button>
+    </div>
+
+    <!-- Active Filters -->
+    <div class="active-filters" *ngIf="searchTerm">
+      <span class="filter-tag">
+        <i class="fas fa-filter"></i>
+        Filtres actifs:
+      </span>
+      <span class="filter-chip">Recherche: "{{ searchTerm }}"</span>
+    </div>
+
+    <!-- Table Info -->
+    <div class="table-info">
+      <span class="table-label">TABLEAU 1</span>
+      <span class="table-count">{{ filteredInterventions.length }} interventions</span>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+      <table class="intervention-table">
+        <thead>
+          <tr>
+            <th>TECHNICIEN</th>
+            <th>DEMANDEUR</th>
+            <th>TITRE</th>
+            <th>LIEU</th>
+            <th>ÉQUIPEMENT</th>
+            <th>STATUT</th>
+            <th>TEMPS PASSÉ</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let inter of filteredInterventions" 
+              (click)="selectIntervention(inter)"
+              [class.selected]="selectedIntervention?.id === inter.id">
+            <td class="cell-user">
+              <div class="user-name">{{ inter.technicien }}</div>
+              <div class="user-login">({{ inter.technicienLogin }})</div>
+            </td>
+            <td class="cell-user">
+              <div class="user-name">{{ inter.demandeur }}</div>
+              <div class="user-login">({{ inter.demandeurLogin }})</div>
+            </td>
+            <td class="cell-title">{{ inter.titre }}</td>
+            <td class="cell-text">{{ inter.lieu }}</td>
+            <td class="cell-text">{{ inter.equipement }}</td>
+            <td>
+              <span class="badge-status" [class]="inter.statut.toLowerCase()">
+                {{ inter.statut }}
+              </span>
+            </td>
+            <td class="cell-time">
+              {{ inter.tempsPasse }}
+              <span class="time-detail" *ngIf="inter.statut === 'EN_COURS'">(en cours)</span>
+            </td>
+            <td class="cell-actions">
+              <button class="btn-action btn-edit" (click)="editIntervention(inter, $event)">
+                <i class="fas fa-pen"></i>
+              </button>
+              <button class="btn-action btn-delete" (click)="deleteIntervention(inter, $event)">
+                <i class="fas fa-times"></i>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <!-- RIGHT PANEL - DETAILS -->
+  <aside class="details-panel" *ngIf="selectedIntervention">
+    <div class="details-header">
+      <h3>Détails de l'intervention</h3>
+      <button class="btn-close" (click)="selectedIntervention = null">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="details-content">
+      <div class="detail-item">
+        <span class="detail-label">Titre</span>
+        <span class="detail-value">{{ selectedIntervention.titre }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Demandeur</span>
+        <span class="detail-value">{{ selectedIntervention.demandeur }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Lieu</span>
+        <span class="detail-value">{{ selectedIntervention.lieu }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Équipement</span>
+        <span class="detail-value">{{ selectedIntervention.equipement }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Solution</span>
+        <span class="detail-value">{{ selectedIntervention.solution || '—' }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Diagnostic</span>
+        <span class="detail-value">{{ selectedIntervention.diagnostic || '—' }}</span>
+      </div>
+      <div class="detail-item">
+        <span class="detail-label">Priorité</span>
+        <span class="badge-priorite" [class]="selectedIntervention.priorite.toLowerCase()">
+          {{ selectedIntervention.priorite }}
+        </span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT PANEL - FILTERS -->
+  <aside class="filters-panel">
+    <h3>Filtres</h3>
+    
+    <div class="filter-group">
+      <label>Niveau Technicien</label>
+      <select [(ngModel)]="filterNiveau" (change)="filterInterventions()">
+        <option value="">Tous les niveaux</option>
+        <option value="N1">Niveau 1</option>
+        <option value="N2">Niveau 2</option>
+        <option value="N3">Niveau 3</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Priorité Intervention</label>
+      <select [(ngModel)]="filterPriorite" (change)="filterInterventions()">
+        <option value="">Toutes les priorités</option>
+        <option value="BASSE">Basse</option>
+        <option value="MOYENNE">Moyenne</option>
+        <option value="HAUTE">Haute</option>
+        <option value="CRITIQUE">Critique</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label>Statut</label>
+      <select [(ngModel)]="filterStatut" (change)="filterInterventions()">
+        <option value="">Tous les statuts</option>
+        <option value="TERMINEE">Terminée</option>
+        <option value="EN_COURS">En cours</option>
+        <option value="VALIDEE">Validée</option>
+        <option value="ASSIGNEE">Assignée</option>
+      </select>
+    </div>
+
+    <button class="btn-reset-filters" (click)="resetFilters()">
+      Réinitialiser
+    </button>
+  </aside>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" [class.show]="isModalOpen" (click)="closeModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2><i class="fas fa-plus-circle"></i> Nouvelle Intervention</h2>
+      <button class="btn-close-modal" (click)="closeModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form (ngSubmit)="saveIntervention()" #interventionForm="ngForm">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Titre <span class="required">*</span></label>
+            <input type="text" [(ngModel)]="newIntervention.titre" name="titre" placeholder="Ex: Écran ne s'allume plus" required>
+          </div>
+          <div class="form-group">
+            <label>Demandeur <span class="required">*</span></label>
+            <select [(ngModel)]="newIntervention.demandeur" name="demandeur" required>
+              <option value="">Choisir...</option>
+              <option value="achraf el mimouni">achraf el mimouni</option>
+              <option value="Administrateur principale">Administrateur</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Technicien <span class="required">*</span></label>
+            <select [(ngModel)]="newIntervention.technicien" name="technicien" required>
+              <option value="">Choisir...</option>
+              <option value="charifa essmahi">charifa essmahi</option>
+              <option value="Alaa Dine el mimouni">Alaa Dine</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Lieu <span class="required">*</span></label>
+            <select [(ngModel)]="newIntervention.lieu" name="lieu" required>
+              <option value="">Choisir...</option>
+              <option value="Finance">Finance</option>
+              <option value="Services">Services</option>
+              <option value="RH">RH</option>
+              <option value="IT">IT</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Équipement <span class="required">*</span></label>
+            <select [(ngModel)]="newIntervention.equipement" name="equipement" required>
+              <option value="">Choisir...</option>
+              <option value="INTEL A1">INTEL A1</option>
+              <option value="hp i5">hp i5</option>
+              <option value="Serveur Dell">Serveur Dell</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Priorité <span class="required">*</span></label>
+            <select [(ngModel)]="newIntervention.priorite" name="priorite" required>
+              <option value="BASSE">Basse</option>
+              <option value="MOYENNE" selected>Moyenne</option>
+              <option value="HAUTE">Haute</option>
+              <option value="CRITIQUE">Critique</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Statut <span class="required">*</span></label>
+            <select [(ngModel)]="newIntervention.statut" name="statut" required>
+              <option value="ASSIGNEE">Assignée</option>
+              <option value="EN_COURS">En cours</option>
+              <option value="TERMINEE">Terminée</option>
+              <option value="VALIDEE">Validée</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group full-width">
+          <label>Description / Diagnostic</label>
+          <textarea [(ngModel)]="newIntervention.diagnostic" name="diagnostic" rows="4" placeholder="Décrivez le problème..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeModal()">
+            <i class="fas fa-times"></i> Annuler
+          </button>
+          <button type="submit" class="btn-save" [disabled]="!interventionForm.valid">
+            <i class="fas fa-save"></i> Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MODIFIER INTERVENTION -->
+<div class="modal-overlay" [class.show]="isEditModalOpen" (click)="closeEditModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2><i class="fas fa-pen"></i> Modifier l'Intervention</h2>
+      <button class="btn-close-modal" (click)="closeEditModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form (ngSubmit)="saveEdit()" #editInterventionForm="ngForm">
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label>Titre <span class="required">*</span></label>
+            <input type="text" [(ngModel)]="editForm.titre" name="edit_titre" placeholder="Titre de l'intervention" required>
+          </div>
+          <div class="form-group">
+            <label>Demandeur <span class="required">*</span></label>
+            <input type="text" [(ngModel)]="editForm.demandeur" name="edit_demandeur" placeholder="Nom du demandeur" required>
+          </div>
+          <div class="form-group">
+            <label>Technicien <span class="required">*</span></label>
+            <input type="text" [(ngModel)]="editForm.technicien" name="edit_technicien" placeholder="Nom du technicien" required>
+          </div>
+          <div class="form-group">
+            <label>Lieu <span class="required">*</span></label>
+            <select [(ngModel)]="editForm.lieu" name="edit_lieu" required>
+              <option value="Finance">Finance</option>
+              <option value="Services">Services</option>
+              <option value="RH">RH</option>
+              <option value="IT">IT</option>
+              <option value="Direction">Direction</option>
+              <option value="Logistique">Logistique</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Équipement <span class="required">*</span></label>
+            <input type="text" [(ngModel)]="editForm.equipement" name="edit_equipement" placeholder="Équipement concerné" required>
+          </div>
+          <div class="form-group">
+            <label>Statut <span class="required">*</span></label>
+            <select [(ngModel)]="editForm.statut" name="edit_statut" required>
+              <option value="ASSIGNEE">Assignée</option>
+              <option value="EN_COURS">En cours</option>
+              <option value="TERMINEE">Terminée</option>
+              <option value="VALIDEE">Validée</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Priorité <span class="required">*</span></label>
+            <select [(ngModel)]="editForm.priorite" name="edit_priorite" required>
+              <option value="BASSE">Basse</option>
+              <option value="MOYENNE">Moyenne</option>
+              <option value="HAUTE">Haute</option>
+              <option value="CRITIQUE">Critique</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Temps passé</label>
+            <input type="text" [(ngModel)]="editForm.tempsPasse" name="edit_tempsPasse" placeholder="Ex: 2h 30min">
+          </div>
+        </div>
+        <div class="form-group full-width">
+          <label>Diagnostic</label>
+          <textarea [(ngModel)]="editForm.diagnostic" name="edit_diagnostic" rows="3" placeholder="Diagnostic du problème..."></textarea>
+        </div>
+        <div class="form-group full-width">
+          <label>Solution</label>
+          <textarea [(ngModel)]="editForm.solution" name="edit_solution" rows="3" placeholder="Solution appliquée..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" (click)="closeEditModal()">
+            <i class="fas fa-times"></i> Annuler
+          </button>
+          <button type="submit" class="btn-save" [disabled]="!editInterventionForm.valid">
+            <i class="fas fa-save"></i> Enregistrer
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

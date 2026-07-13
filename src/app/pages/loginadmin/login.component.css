@@ -1,0 +1,258 @@
+/* الحاوية الكبيرة للصفحة كاملة */
+.login-page-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  width: 100vw;
+  /* تدرج ألوان خفيف ونقي في الخلفية */
+  background: radial-gradient(circle at top right, #eef9f5, #eef5f9); 
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* زر الرجوع (Retour) أعلى اليسار */
+.back-btn {
+  position: absolute;
+  top: 25px;
+  left: 25px;
+  text-decoration: none;
+  color: #556b7d;
+  font-size: 15px;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.back-btn:hover {
+  color: #1a4273;
+}
+
+/* الحاوية التي تجمع اللوحة اليسرى واللوحة اليمنى */
+.login-card-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 1050px; /* العرض المثالي لتناسق الجهتين */
+  max-width: 95%;
+  gap: 50px;
+}
+
+/* ==========================================
+   الجهة اليسرى: الصورة والترحيب (Gauche)
+   ========================================== */
+.left-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* حاوية الصورة مع التقويسة والظلال */
+.image-box {
+  width: 100%;
+  max-width: 440px; /* تكبير حجم الصورة لتأخذ مساحتها بالكامل */
+  height: 340px;
+  border-radius: 28px; /* تقويسة أنيقة بحال الصورة */
+  overflow: hidden;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.08);
+  margin-bottom: 25px;
+}
+
+.panel-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* لضمان عدم تمدد الصورة بشكل عشوائي */
+}
+
+/* نصوص الترحيب تحت الصورة */
+.left-panel h3 {
+  font-size: 26px;
+  color: #1a3150;
+  margin: 0 0 10px 0;
+  font-weight: 600;
+}
+
+.left-panel .highlight {
+  color: #24bd24; /* اللون الأخضر المميز لـ OCP Connect */
+  font-weight: 700;
+}
+
+.left-panel p {
+  color: #7b8e9b;
+  font-size: 14px;
+  margin: 0;
+  max-width: 340px;
+  line-height: 1.5;
+}
+
+/* ==========================================
+   الجهة اليمنى: الكارت والـ Formulaire (Droite)
+   ========================================== */
+.right-panel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* البطاقة البيضاء المقوسة */
+.login-form-box {
+  background: white;
+  width: 100%;
+  max-width: 400px;
+  padding: 40px;
+  border-radius: 28px; /* نفس تقويسة جوانب الصورة */
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.04); /* ظل ناعم وخفيف */
+  text-align: center;
+}
+
+/* لوغو OCP داخل الفورم */
+.form-logo {
+  width: 75px;
+  height: auto;
+  margin-bottom: 15px;
+  mix-blend-mode: multiply; /* إزالة أي خلفية بيضاء زائدة للوغو */
+}
+
+.login-form-box h2 {
+  color: #1a3150;
+  font-size: 24px;
+  margin: 0 0 8px 0;
+  font-weight: 600;
+}
+
+.subtitle {
+  color: #7d8c9e;
+  font-size: 14px;
+  margin: 0 0 35px 0;
+}
+
+/* إعدادات الحقول المدخلة */
+.input-group {
+  text-align: left;
+  margin-bottom: 22px;
+}
+
+.input-group label {
+  display: block;
+  font-size: 13.5px;
+  color: #4a5568;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+
+/* غلاف الحقل مائل للأزرق الخفيف */
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  background-color: #f0f4f8; 
+  border-radius: 12px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.input-wrapper:focus-within {
+  border-color: #24bd24; /* تغيير اللون للأخضر عند الكتابة */
+}
+
+.input-icon {
+  font-size: 15px;
+  color: #a0aec0;
+  margin-right: 12px;
+}
+
+.input-wrapper input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 14px 0;
+  font-size: 14.5px;
+  color: #2d3748;
+  outline: none;
+}
+
+/* خيارات التذكر ونسيان كلمة المرور */
+.form-options {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  margin-bottom: 30px;
+}
+
+.remember-me {
+  color: #718096;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.forgot-pass {
+  color: #24bd24;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.forgot-pass:hover {
+  text-decoration: underline;
+}
+
+/* زر الدخول الأخضر العريض */
+.submit-btn {
+  width: 100%;
+  background-color: #199443; /* اللون الأخضر الرسمي من الصورة */
+  color: white;
+  border: none;
+  padding: 15px;
+  font-size: 16px;
+  font-weight: 600;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  box-shadow: 0 4px 12px rgba(25, 148, 67, 0.2);
+}
+
+.submit-btn:hover {
+  background-color: #147a36;
+}
+
+.submit-btn:active {
+  transform: scale(0.98);
+}
+
+/* السطر السفلي الخاص بالتواصل مع الأدمن */
+.no-account {
+  font-size: 13px;
+  color: #718096;
+  margin-top: 30px;
+}
+
+.no-account a {
+  color: #24bd24;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.no-account a:hover {
+  text-decoration: underline;
+}
+
+.error-alert {
+  background-color: #fde8e8;
+  color: #e53e3e;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  margin-bottom: 20px;
+  text-align: left;
+  border: 1px solid #fecaca;
+  font-weight: 500;
+}

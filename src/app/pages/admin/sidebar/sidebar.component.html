@@ -1,0 +1,79 @@
+<aside class="sidebar-panel">
+  <div class="mb-6">
+    <div class="logo-box">
+      <i class="fas fa-atom text-white text-lg"></i>
+    </div>
+  </div>
+
+  <nav class="nav-container">
+    <!-- Dashboard -->
+    <a routerLink="/admin/dashboard" 
+       routerLinkActive="active" 
+       [routerLinkActiveOptions]="{exact: true}"
+       class="sidebar-item">
+      <i class="fas fa-chart-line text-lg"></i>
+    </a>
+
+    <!-- Notifications -->
+    <a routerLink="/admin/notifications" 
+       routerLinkActive="active"
+       class="sidebar-item">
+      <i class="fas fa-bell text-lg"></i>
+      <span class="notification-badge" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+    </a>
+
+    <!-- Accueil -->
+    <a routerLink="/admin/accueil" 
+       routerLinkActive="active"
+       class="sidebar-item">
+      <i class="fas fa-home text-lg"></i>
+    </a>
+
+    <!-- Utilisateurs -->
+    <a routerLink="/admin/utilisateurs" 
+       routerLinkActive="active"
+       class="sidebar-item">
+      <i class="fas fa-users text-lg"></i>
+    </a>
+
+    <!-- Tickets -->
+    <a routerLink="/admin/tickets" 
+       routerLinkActive="active"
+       class="sidebar-item">
+      <i class="fas fa-clipboard-list text-lg"></i>
+    </a>
+
+   
+
+    <!-- Équipements -->
+    <a routerLink="/admin/equipements" 
+       routerLinkActive="active"
+       class="sidebar-item">
+      <i class="fas fa-server text-lg"></i>
+    </a>
+
+    <!-- Interventions -->
+    <a routerLink="/admin/interventions" 
+       routerLinkActive="active"
+       class="sidebar-item">
+      <i class="fas fa-tools text-lg"></i>
+    </a>
+
+    <!-- Calendrier -->
+    <a routerLink="/admin/calendrier" 
+       routerLinkActive="active"
+       class="sidebar-item"
+       title="Calendrier">
+      <i class="fas fa-calendar-alt text-lg"></i>
+    </a>
+  </nav>
+
+  <div class="mt-auto flex flex-col gap-3">
+    <a href="#" class="sidebar-item" (click)="logout()">
+      <i class="fas fa-sign-out-alt text-lg"></i>
+    </a>
+    <div class="user-avatar">
+      JD
+    </div>
+  </div>
+</aside>

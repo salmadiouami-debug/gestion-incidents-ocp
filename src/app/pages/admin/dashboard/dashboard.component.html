@@ -1,0 +1,144 @@
+<div class="dashboard-wrapper">
+
+  <!-- SIDEBAR PARTAGÉE -->
+  <app-sidebar></app-sidebar>
+
+  <!-- MAIN CONTENT (sans sidebar) -->
+  <main class="main-content-panel">
+
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 bg-emerald-500 rounded-full pulse-dot"></span>
+        <span class="text-emerald-600 text-sm font-medium">Système Opérationnel</span>
+      </div>
+      <div class="time-filter-bar">
+        <button class="time-btn" [class.active]="currentTimeFilter === '24h'"
+          (click)="changeTimeFilter('24h')">24h</button>
+        <button class="time-btn" [class.active]="currentTimeFilter === '7j'"
+          (click)="changeTimeFilter('7j')">7j</button>
+        <button class="time-btn" [class.active]="currentTimeFilter === '30j'"
+          (click)="changeTimeFilter('30j')">30j</button>
+        <button class="time-btn" [class.active]="currentTimeFilter === '90j'"
+          (click)="changeTimeFilter('90j')">90j</button>
+      </div>
+    </div>
+
+    <h1 class="text-3xl font-bold text-gray-800 mb-1">Dashboard Exécutif</h1>
+    <p class="text-gray-500 mb-8">Vue d'ensemble des interventions et performance système en temps réel</p>
+
+
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+
+      <div class="kpi-card-box">
+        <div class="flex items-start justify-between mb-3">
+          <div class="kpi-icon-wrapper bg-blue-100 text-blue-600">
+            <i class="fas fa-wrench text-lg"></i>
+          </div>
+          <div class="flex items-center gap-1 text-emerald-500 text-sm font-medium">
+            <i class="fas fa-arrow-up text-xs"></i>
+            <span>Dynamique</span>
+          </div>
+        </div>
+        <p class="text-gray-500 text-sm font-medium mb-1">Interventions Actives</p>
+        <p class="text-3xl font-bold text-gray-800">{{ statsData.en_cours }}</p>
+        <div class="progress-bar-bg">
+          <div class="progress-fill bg-blue-500" [style.width.%]="50"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card-box">
+        <div class="flex items-start justify-between mb-3">
+          <div class="kpi-icon-wrapper bg-emerald-100 text-emerald-600">
+            <i class="fas fa-check-circle text-lg"></i>
+          </div>
+          <div class="flex items-center gap-1 text-emerald-500 text-sm font-medium">
+            <i class="fas fa-arrow-up text-xs"></i>
+            <span>+{{ statsData.taux_resolution > 90 ? '2.3' : '1.1' }}%</span>
+          </div>
+        </div>
+        <p class="text-gray-500 text-sm font-medium mb-1">Taux de Résolution</p>
+        <p class="text-3xl font-bold text-gray-800">{{ statsData.taux_resolution }}%</p>
+        <div class="progress-bar-bg">
+          <div class="progress-fill bg-emerald-500" [style.width.%]="statsData.taux_resolution"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card-box">
+        <div class="flex items-start justify-between mb-3">
+          <div class="kpi-icon-wrapper bg-orange-100 text-orange-600">
+            <i class="fas fa-clipboard-list text-lg"></i>
+          </div>
+          <div class="flex items-center gap-1 text-emerald-500 text-sm font-medium">
+            <i class="fas fa-circle text-[6px]"></i>
+            <span>Total</span>
+          </div>
+        </div>
+        <p class="text-gray-500 text-sm font-medium mb-1">Tickets Créés</p>
+        <p class="text-3xl font-bold text-gray-800">{{ statsData.total }}</p>
+        <div class="progress-bar-bg">
+          <div class="progress-fill bg-orange-500" [style.width.%]="70"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card-box">
+        <div class="flex items-start justify-between mb-3">
+          <div class="kpi-icon-wrapper bg-purple-100 text-purple-600">
+            <i class="fas fa-desktop text-lg"></i>
+          </div>
+          <div class="flex items-center gap-1 text-gray-500 text-sm font-medium">
+            <i class="fas fa-circle text-[6px]"></i>
+            <span>Actuel</span>
+          </div>
+        </div>
+        <p class="text-gray-500 text-sm font-medium mb-1">Équipements</p>
+        <p class="text-3xl font-bold text-gray-800">{{ statsData.equipements }}</p>
+        <div class="progress-bar-bg">
+          <div class="progress-fill bg-purple-500" [style.width.%]="60"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="chart-card-box">
+        <h3 class="chart-title">Distribution des Utilisateurs par Rôle</h3>
+        <div class="chart-canvas-container">
+          <canvas #userChart></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card-box">
+        <h3 class="chart-title">Répartition des Incidents par Priorité</h3>
+        <div class="chart-canvas-container">
+          <canvas #priorityChart></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Charts Row (Equipment & Categories) -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
+      <div class="chart-card-box">
+        <h3 class="chart-title">Équipements par Type</h3>
+        <div class="chart-canvas-container">
+          <canvas #equipTypeChart></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card-box">
+        <h3 class="chart-title">État du Parc d'Équipements</h3>
+        <div class="chart-canvas-container">
+          <canvas #equipStatusChart></canvas>
+        </div>
+      </div>
+
+      <div class="chart-card-box">
+        <h3 class="chart-title">Incidents par Catégorie (Top 5)</h3>
+        <div class="chart-canvas-container">
+          <canvas #incidentCatChart></canvas>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>

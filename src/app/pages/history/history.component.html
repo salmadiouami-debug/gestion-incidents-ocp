@@ -1,0 +1,209 @@
+<div class="history-page">
+
+  <!-- ===== HERO SECTION ===== -->
+  <section class="hero-section">
+    <div class="hero-bg-pattern"></div>
+    <div class="hero-particles" id="particles"></div>
+    <div class="hero-content">
+      <div class="hero-badge">Depuis 1920</div>
+      <h1 class="hero-title">
+        L'Histoire d'un
+        <span>Géant Mondial</span>
+      </h1>
+      <p class="hero-subtitle">
+        Découvrez le parcours exceptionnel de l'OCP Group, leader mondial du phosphate, 
+        depuis sa fondation jusqu'à aujourd'hui.
+      </p>
+      <button class="hero-cta" (click)="scrollToSection('histoire')">
+        Explorer notre histoire
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M7 17L17 7M17 7H7M17 7V17"/>
+        </svg>
+      </button>
+    </div>
+    <div class="scroll-indicator">
+      <span>Défiler</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- ===== HISTORY SECTION 1: Naissance ===== -->
+  <section class="history-section-1" id="histoire">
+    <div class="history-container">
+      <div class="history-card animate-on-scroll">
+        <div class="history-text">
+          <span class="section-label">Fondation</span>
+          <h2>Naissance et premier siècle d'histoire</h2>
+          <p>
+            L'OCP est créé en <strong>1920</strong> par décret royal sous le nom d'Office Chérifien des Phosphates, 
+            marquant le début de l'exploitation industrielle du phosphate au Maroc. 
+            La première mine est ouverte la même année à <strong>Khouribga</strong>.
+          </p>
+          <p>
+            Dans les décennies suivantes, l'OCP développe ses capacités avec l'ouverture de la mine de 
+            <strong>Youssoufia</strong> en 1931, puis <strong>Benguerir</strong> en 1976.
+          </p>
+        </div>
+        <div class="history-image">
+          <img src="1920 2.webp" alt="Fondation OCP 1920">
+          <div class="year-badge">1920</div>
+        </div>
+      </div>
+
+      <div class="history-card reverse animate-on-scroll">
+        <div class="history-text">
+          <span class="section-label">Diversification</span>
+          <h2>Une croissance stratégique</h2>
+          <p>
+            C'est dans les années 1960 que le groupe amorce sa diversification. 
+            L'unité de <strong>Safi</strong> est inaugurée en 1965, suivie du complexe de 
+            <strong>Jorf Lasfar</strong> en 1984.
+          </p>
+          <p>
+            En <strong>2008</strong>, l'Office Chérifien des Phosphates est transformé en société anonyme, 
+            rebaptisée <strong>OCP Group S.A.</strong>, marquant une nouvelle ère de modernisation et d'expansion.
+          </p>
+        </div>
+        <div class="history-image">
+          <img src="2008.jpg" alt="Transformation OCP 2008">
+          <div class="year-badge">2008</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SITES SECTION ===== -->
+  <section class="sites-section">
+    <div class="sites-container">
+      <div class="sites-header animate-on-scroll">
+        <span class="section-label">Notre Présence</span>
+        <h2 class="section-title">Un modèle intégré couvrant <span>toute la chaîne de valeur</span></h2>
+      </div>
+      <div class="sites-grid">
+        <div class="site-card animate-on-scroll">
+          <div class="site-icon">⛏️</div>
+          <h3>Khouribga</h3>
+          <p>Le site historique et la réserve principale de phosphate du groupe OCP.</p>
+        </div>
+        <div class="site-card animate-on-scroll">
+          <div class="site-icon">🏭</div>
+          <h3>Gantour</h3>
+          <p>Regroupant Benguerir et Youssoufia, un pôle industriel majeur.</p>
+        </div>
+        <div class="site-card animate-on-scroll">
+          <div class="site-icon">🌅</div>
+          <h3>Boucraa</h3>
+          <p>Dans les provinces du Sud, un site stratégique pour l'avenir.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TIMELINE SECTION (Horizontal Scroll) ===== -->
+  <section class="timeline-section">
+    <div class="timeline-header animate-on-scroll">
+      <span class="section-label">Chronologie</span>
+      <h2 class="section-title">Notre parcours à travers <span>les décennies</span></h2>
+    </div>
+    <div class="timeline-wrapper" (scroll)="onScroll($event)" #timelineScroll>
+      <div class="timeline-scroll">
+        @for (event of ocpHistory; track event.year) {
+          <div class="timeline-card animate-scale">
+            <div class="card-img-box">
+              <img [src]="event.img" [alt]="event.year">
+              <div class="card-overlay">
+                <h2 class="event-year">{{ event.year }}</h2>
+                <p class="event-title">{{ event.title }}</p>
+                @if (event.location) {
+                  <span class="event-location">📍 {{ event.location }}</span>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+    <div class="timeline-footer">
+      <span class="step-num">01</span>
+      <div class="progress-track">
+        <div class="progress-bar" [style.width.%]="scrollPercentage"></div>
+      </div>
+      <span class="step-num">
+        {{ ocpHistory.length < 10 ? '0' + ocpHistory.length : ocpHistory.length }}
+      </span>
+    </div>
+  </section>
+
+  <!-- ===== PARCOURS SECTION ===== -->
+  <section class="parcours-section">
+    <div class="parcours-container">
+      <div class="parcours-image animate-left">
+        <img src="parcours.jpg" alt="Notre parcours historique">
+      </div>
+      <div class="parcours-content animate-right">
+        <span class="section-label">Notre Identité</span>
+        <h2 class="section-title">Notre <span>parcours</span></h2>
+        <p>
+          Depuis sa création il y a plus d'un siècle, OCP est passé du statut d'établissement public 
+          minier au Maroc à celui d'acteur majeur de l'innovation scientifique, jouant un rôle moteur 
+          dans le développement de solutions durables pour l'agriculture et les industries à faible 
+          émission de carbone.
+        </p>
+        <div class="parcours-badge">
+          Un parcours marqué par le leadership et l'innovation
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ROLE SECTION ===== -->
+  <section class="role-section">
+    <div class="role-container">
+      <div class="role-image animate-left">
+        <img src="role.webp" alt="Notre rôle">
+      </div>
+      <div class="role-content animate-right">
+        <span class="section-label">Notre Mission</span>
+        <h2 class="section-title">Notre <span>rôle</span></h2>
+        <p>
+          Pour nourrir une population croissante tout en protégeant l'environnement et en préservant 
+          notre planète, nous devons produire plus avec moins : utiliser moins de terres, gérer plus 
+          efficacement les intrants, et limiter notre impact sur l'environnement.
+        </p>
+        <p>
+          Il s'agit non seulement d'améliorer la santé des sols et la nutrition des plantes, mais aussi 
+          renforcer la capacité des sols à capter le carbone ; améliorer l'efficacité de la nutrition animale ; 
+          renforcer la sécurité alimentaire et la durée de conservation.
+        </p>
+        <div class="role-stat">
+          <div class="stat-number">68%</div>
+          <div class="stat-text">des réserves mondiales<br>de phosphate identifiées</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CELEBRATION SECTION ===== -->
+  <section class="celebration-section">
+    <div class="celebration-container">
+      <div class="celebration-image animate-left">
+        <img src="100ans.png" alt="Train historique OCP">
+      </div>
+      <div class="celebration-content animate-right">
+        <span class="section-label">Héritage</span>
+        <h2 class="section-title">Célébration de nos <span>100 ans</span></h2>
+        <p>
+          Nous avons célébré notre 100ème anniversaire en 2020, une occasion de revenir sur le chemin 
+          parcouru et de réaffirmer notre engagement à contribuer durablement à un impact positif dans le monde.
+        </p>
+        <p>
+          Pour marquer le centenaire du Groupe OCP, nous avons publié un ouvrage commémoratif intitulé 
+          « Mémoires des anciens » et créé un site web dédié retraçant en détail l'histoire du Groupe.
+        </p>
+        
+      </div>
+    </div>
+  </section>
+
+  
+</div>

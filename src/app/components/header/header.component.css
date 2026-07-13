@@ -1,0 +1,67 @@
+/* header.component.css */
+.navbar {
+  padding: 10px 5%;
+  background: white;
+  border-bottom: 1px solid #eee;
+  position: relative;
+  z-index: 1100;
+}
+
+.container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo-section {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.logo {
+  width: 55px;
+}
+
+.brand-name {
+  color: #1a7a3a;
+  margin: 0;
+  font-size: 20px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  font-weight: 500;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #555;
+  transition: 0.3s;
+}
+
+.nav-links a:hover {
+  color: #1a7a3a;
+}
+
+.btn-connect {
+  background-color: #1a7a3a;
+  color: white;
+  border: none;
+  padding: 8px 22px;
+  border-radius: 50px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn-ia {
+  background-color: #400bd0;
+  color: white;
+  border: none;
+  padding: 8px 22px;
+  border-radius: 50px;
+  font-weight: bold;
+  cursor: pointer;
+}

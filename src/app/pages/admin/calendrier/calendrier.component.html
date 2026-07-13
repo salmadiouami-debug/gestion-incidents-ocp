@@ -1,0 +1,138 @@
+<div class="dashboard-wrapper">
+  
+  <!-- Sidebar -->
+  <app-sidebar></app-sidebar>
+
+  <!-- Main Panel -->
+  <main class="main-content-panel">
+    
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-800 mb-1">Calendrier d'Interventions</h1>
+        <p class="text-gray-500">Planification des opérations de support, sauvegardes et maintenances</p>
+      </div>
+      <button class="btn-add-event" (click)="openAddEvent()">
+        <i class="fas fa-plus"></i> Nouveau Calendrier
+      </button>
+    </div>
+
+    <!-- Calendar Layout -->
+    <div class="calendar-grid-container">
+      
+      <!-- Left side: Calendar Grid -->
+      <div class="calendar-card">
+        
+        <!-- Calendar Header -->
+        <div class="calendar-header-nav">
+          <button class="nav-arrow" (click)="prevMonth()">
+            <i class="fas fa-chevron-left"></i>
+          </button>
+          <h2>{{ monthNames[currentMonth] }} {{ currentYear }}</h2>
+          <button class="nav-arrow" (click)="nextMonth()">
+            <i class="fas fa-chevron-right"></i>
+          </button>
+        </div>
+
+        <!-- Weekdays -->
+        <div class="weekdays-grid">
+          <div class="weekday" *ngFor="let day of weekDays">{{ day }}</div>
+        </div>
+
+        <!-- Days grid -->
+        <div class="days-grid">
+          <div 
+            class="day-cell" 
+            *ngFor="let cell of calendarDays" 
+            [class.different-month]="!cell.isCurrentMonth"
+            [class.selected-day]="cell.dateString === selectedDate"
+            (click)="selectDate(cell.dateString)">
+            <span class="day-number">{{ cell.dayNumber }}</span>
+            <div class="events-dots" *ngIf="cell.hasEvents">
+              <span class="dot-indicator" *ngFor="let ev of getEventsForDate(cell.dateString || '')" [class]="ev.type"></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right side: Selected Day Events Drawer -->
+      <div class="events-drawer">
+        <div class="drawer-header">
+          <h3>Événements du {{ selectedDate | date:'dd/MM/yyyy' }}</h3>
+        </div>
+
+        <div class="events-list-wrapper">
+          <div class="empty-events" *ngIf="selectedDateEvents.length === 0">
+            <div class="empty-icon">📅</div>
+            <h4>Aucun événement planifié</h4>
+            <p>Cliquez sur le bouton ci-dessus pour planifier une intervention.</p>
+          </div>
+
+          <div class="event-card-item" *ngFor="let ev of selectedDateEvents">
+            <div class="event-type-badge" [class]="ev.type">
+              {{ getTypeIcon(ev.type) }} {{ ev.type | uppercase }}
+            </div>
+            <h4 class="event-title">{{ ev.title }}</h4>
+            <p class="event-desc">{{ ev.description }}</p>
+            <div class="event-footer">
+              <span class="event-time">⏰ {{ ev.time }}</span>
+              <span class="priority-badge" [class]="getPriorityClass(ev.priority)">{{ ev.priority }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </main>
+</div>
+
+<!-- Add Event Modal -->
+<div class="modal-overlay" [class.active]="showAddModal" (click)="closeAddEvent()">
+  <div class="modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Planifier une intervention</h2>
+      <button class="modal-close" (click)="closeAddEvent()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body">
+      <form (submit)="$event.preventDefault(); saveEvent()">
+        <div class="form-group">
+          <label>Titre de l'opération <span class="required">*</span></label>
+          <input type="text" class="form-control" [(ngModel)]="newEvent.title" name="title" placeholder="Ex: Maintenance serveur SQL" required>
+        </div>
+        <div class="form-group">
+          <label>Description détaillée <span class="required">*</span></label>
+          <textarea class="form-control" [(ngModel)]="newEvent.description" name="description" rows="3" placeholder="Description des tâches à effectuer..." required></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Créneau Horaire</label>
+            <input type="text" class="form-control" [(ngModel)]="newEvent.time" name="time" placeholder="Ex: 09:00 - 10:00">
+          </div>
+          <div class="form-group">
+            <label>Type d'opération</label>
+            <select class="form-control" [(ngModel)]="newEvent.type" name="type">
+              <option value="incident">🚨 Incident</option>
+              <option value="maintenance">🛠️ Maintenance</option>
+              <option value="meeting">👥 Réunion</option>
+              <option value="backup">💾 Sauvegarde</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Priorité</label>
+          <select class="form-control" [(ngModel)]="newEvent.priority" name="priority">
+            <option value="FAIBLE">FAIBLE</option>
+            <option value="MOYENNE">MOYENNE</option>
+            <option value="HAUTE">HAUTE</option>
+            <option value="CRITIQUE">CRITIQUE</option>
+          </select>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="closeAddEvent()">Annuler</button>
+      <button class="btn-save" (click)="saveEvent()">Enregistrer</button>
+    </div>
+  </div>
+</div>

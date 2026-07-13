@@ -1,0 +1,59 @@
+<div class="chat-wrapper">
+  <div class="chat-card">
+    
+    <div class="chat-header">
+      <div class="bot-info">
+        <div class="bot-avatar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a10 10 0 0 1 10 10v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4A10 10 0 0 1 12 2z"/>
+            <path d="M12 6V2M12 18v4M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h4M18 12h4M7 12a5 5 0 1 1 10 0"/>
+          </svg>
+          <span class="online-indicator"></span>
+        </div>
+        <div class="bot-status">
+          <h2>Assistant Intelligent</h2>
+          <p>OCP Support AI v1.0</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-messages" #scrollContainer>
+      <div *ngFor="let msg of messages" class="flex flex-col gap-2">
+        <div [ngClass]="['message-bubble', msg.sender === 'user' ? 'user-msg' : 'bot-msg']">
+          <div class="bubble-content">
+            <p style="white-space: pre-wrap; margin: 0;">{{ msg.text }}</p>
+            <span class="message-time">{{ msg.timestamp | date:'HH:mm' }}</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div *ngIf="isTyping" class="message-bubble bot-msg typing-indicator-bubble">
+        <div class="bubble-content">
+          <div class="typing-dots">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <form (submit)="sendMessage()" class="input-form">
+        <input 
+          type="text" 
+          [(ngModel)]="userInput" 
+          name="messageInput" 
+          placeholder="Posez votre question ici..." 
+          autocomplete="off"
+          required>
+        <button type="submit" [disabled]="!userInput.trim()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </form>
+    </div>
+
+  </div>
+</div>

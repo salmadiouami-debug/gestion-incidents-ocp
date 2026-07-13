@@ -1,0 +1,62 @@
+<div class="login-page-container">
+
+  <a routerLink="/connexion" class="back-btn">← Retour</a>
+
+  <div class="login-card-wrapper">
+
+    <div class="left-panel">
+      <div class="image-box">
+        <img [src]="currentPanelImage" alt="OCP Connect Space" class="panel-img">
+      </div>
+      <h3>Bienvenue sur <span class="highlight">OCP Connect</span></h3>
+      <p>Votre plateforme de gestion des incidents techniques</p>
+    </div>
+
+    <div class="right-panel">
+      <div class="login-form-box">
+        <img src="logcp.png" alt="OCP Logo" class="form-logo">
+        <h2>Se connecter</h2>
+        <p class="subtitle">Accédez à votre espace de travail</p>
+
+        <div *ngIf="errorMessage" class="error-alert">
+          ⚠️ {{ errorMessage }}
+        </div>
+
+        <form (ngSubmit)="onLogin()">
+
+          <div class="input-group">
+            <label for="matricule">Matricule</label>
+            <div class="input-wrapper">
+              <span class="input-icon">👤</span>
+              <input type="text" id="matricule" name="matricule" [(ngModel)]="matricule" placeholder="" required>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <label for="password">Mot de passe</label>
+            <div class="input-wrapper">
+              <span class="input-icon">🔒</span>
+              <input type="password" id="password" name="password" [(ngModel)]="password" placeholder="••••••••"
+                required>
+            </div>
+          </div>
+
+          <div class="form-options">
+            <label class="remember-me">
+              <input type="checkbox" name="remember"> Se souvenir de moi
+            </label>
+            <a href="#" class="forgot-pass">Mot de passe oublié ?</a>
+          </div>
+
+          <button type="submit" class="submit-btn" [disabled]="isLoading">
+            {{ isLoading ? 'Connexion...' : 'Se connecter' }}
+          </button>
+
+        </form>
+
+        <p class="no-account">Pas encore de compte ? <a href="#">Contactez Service</a></p>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,977 @@
+@startuml Diagramme_de_Classes_Gestion_Incidents_OCP
+
+' ============================================================================
+'  DIAGRAMME DE CLASSES — Gestion des Incidents OCP
+'  Projet : Angular 19 + PHP Backend + Python IA
+' ============================================================================
+
+skinparam classAttributeIconSize 0
+skinparam classFontSize 12
+skinparam classHeaderBackgroundColor #1e3a5f
+skinparam classHeaderFontColor white
+skinparam classBorderColor #2c5282
+skinparam classBackgroundColor #f7fafc
+skinparam stereotypeFontColor #4a5568
+skinparam ArrowColor #2b6cb0
+skinparam packageBackgroundColor #edf2f7
+skinparam packageBorderColor #a0aec0
+skinparam shadowing false
+skinparam linetype ortho
+
+' ════════════════════════════════════════════════════════════════════════════
+'  ENUMERATIONS
+' ════════════════════════════════════════════════════════════════════════════
+
+enum PrioriteIncident <<enum>> {
+  CRITIQUE
+  MOYEN
+  FAIBLE
+}
+
+enum StatutIncident <<enum>> {
+  EN_ATTENTE
+  EN_COURS
+  RESOLU
+  FERME
+}
+
+enum RoleUtilisateur <<enum>> {
+  admin
+  technicien
+  demandeur
+}
+
+enum StatutEquipement <<enum>> {
+  Active
+  Critical
+  Inactive
+}
+
+enum TypeIncident <<enum>> {
+  Incident
+  Request
+  Problem
+  Change
+}
+
+enum StatutIntervention <<enum>> {
+  TERMINEE
+  EN_COURS
+  VALIDEE
+  ASSIGNEE
+}
+
+enum PrioriteIntervention <<enum>> {
+  BASSE
+  MOYENNE
+  HAUTE
+  CRITIQUE
+}
+
+enum TypeNotification <<enum>> {
+  alert
+  info
+  success
+  warning
+}
+
+enum TypeCalendarEvent <<enum>> {
+  incident
+  maintenance
+  meeting
+  backup
+}
+
+' ════════════════════════════════════════════════════════════════════════════
+'  INTERFACES / MODÈLES DE DONNÉES  (Couche Models)
+' ════════════════════════════════════════════════════════════════════════════
+
+package "Modèles de Données (Interfaces TypeScript)" <<Rectangle>> #E8F4FD {
+
+  class Incident <<interface>> {
+    + id?: number
+    + titre: string
+    + description: string
+    + priorite: PrioriteIncident
+    + statut: StatutIncident
+    + type: TypeIncident
+    + categorie: string
+    + demandeur_id: number
+    + technicien_id?: number
+    + equipement_id?: number
+    + solution?: string
+    + diagnostic?: string
+    + date_creation?: string
+    + date_resolution?: string
+    + pieces_jointes?: string
+  }
+
+  class User <<interface>> {
+    + id?: number
+    + matricule: string
+    + nom_complet: string
+    + role: RoleUtilisateur
+    + email?: string
+    + departement?: string
+  }
+
+  class UserAdmin <<interface>> {
+    + id: number
+    + matricule: string
+    + password: string
+    + nom_complet: string
+    + role: RoleUtilisateur
+    + email: string
+    + departement: string
+    + avatar: string | null
+    + date_creation: string
+  }
+
+  class Equipement <<interface>> {
+    + id?: number
+    + marque: string
+    + modele: string
+    + numero_serie: string
+    + type: string
+    + statut: StatutEquipement
+    + localisation: string
+    + date_achat: string
+    + date_garantie: string
+    + image?: string
+  }
+
+  class Equipment <<interface>> {
+    + id: number
+    + image: string
+    + marque: string
+    + modele: string
+    + numeroSerie: string
+    + dateAchat: string
+    + dateGarantie: string
+    + status: StatutEquipement
+    + type: string
+    + localisation: string
+    + demandeur: string
+  }
+
+  class Intervention <<interface>> {
+    + id: number
+    + technicien: string
+    + technicienLogin: string
+    + demandeur: string
+    + demandeurLogin: string
+    + titre: string
+    + lieu: string
+    + equipement: string
+    + statut: StatutIntervention
+    + tempsPasse: string
+    + priorite: PrioriteIntervention
+    + solution?: string
+    + diagnostic?: string
+  }
+
+  class AppNotification <<interface>> {
+    + id: number
+    + title: string
+    + message: string
+    + type: TypeNotification
+    + incident_id?: number
+    + demandeur_nom?: string
+    + is_read: boolean
+    + created_at: string
+    + time?: string
+    + read?: boolean
+    + equipment?: string
+  }
+
+  class Ticket <<interface>> {
+    + id: number
+    + titre: string
+    + description: string
+    + priorite: PrioriteIncident
+    + statut: StatutIncident
+    + type: TypeIncident
+    + categorie: string
+    + demandeur_id: number
+    + technicien_id: number | null
+    + equipement_id: number | null
+    + diagnostic: string | null
+    + solution: string | null
+    + commentaire: string | null
+    + date_creation: string
+    + date_resolution: string | null
+    + pieces_jointes: string | null
+    + demandeur_nom: string
+    + technicien_nom: string | null
+    + marque: string | null
+    + modele: string | null
+  }
+
+  class Technician <<interface>> {
+    + id: number
+    + nom_complet: string
+  }
+
+  class CalendarEvent <<interface>> {
+    + id: number
+    + title: string
+    + description: string
+    + time: string
+    + type: TypeCalendarEvent
+    + priority: PrioriteIntervention
+    + date: string
+  }
+
+  class HistoryEvent <<interface>> {
+    + year: string
+    + title: string
+    + location?: string
+    + content?: string
+    + img: string
+  }
+
+  class Message <<interface>> {
+    + sender: 'user' | 'assistant'
+    + text: string
+    + timestamp: Date
+  }
+
+  class Comment <<interface>> {
+    + id: number
+    + incident_id: number
+    + user_id: number
+    + contenu: string
+    + type: string
+    + date_creation: string
+    + auteur_nom: string
+  }
+
+  class HistoryEntry <<interface>> {
+    + id: number
+    + incident_id: number
+    + action: string
+    + ancien_statut: string
+    + nouveau_statut: string
+    + details: string
+    + date_action: string
+    + auteur_nom: string
+    + incident_titre?: string
+  }
+
+  class ChatMessage <<interface>> {
+    + role: 'user' | 'bot'
+    + content: string
+    + timestamp: Date
+    + solutions?: RagSolution[]
+  }
+
+  class RagSolution <<interface>> {
+    + id: number
+    + subject: string
+    + answer: string
+    + type: string
+    + priority: string
+    + tags: string[]
+    + confidence: number
+  }
+
+  class TicketDraft <<interface>> {
+    + titre: string
+    + description: string
+    + categorie: string
+    + priorite: string
+    + statut: string
+  }
+
+  class ChatResponse <<interface>> {
+    + message: string
+    + step: 'idle' | 'collecting' | 'confirm' | 'done'
+    + ticketDraft?: TicketDraft
+    + showSolutions?: boolean
+    + solutions?: RagSolution[]
+    + rag_count?: number
+  }
+
+  class ProductionSite <<interface>> {
+    + name: string
+    + city: string
+    + production: number
+    + capacity: number
+    + efficiency: number
+    + employees: number
+    + coordinates: {lat, lng}
+    + status: string
+  }
+
+  class MonthlyData <<interface>> {
+    + month: string
+    + production: number
+    + export: number
+    + local: number
+  }
+
+  class ExportDestination <<interface>> {
+    + country: string
+    + percentage: number
+    + flag: string
+  }
+
+  class TabData <<interface>> {
+    + id: string
+    + tag: string
+    + headline: string
+    + description: string
+    + color: string
+    + bgColor: string
+    + technologies: string[]
+    + points: ArchPoint[]
+  }
+
+  class HardwareItem <<interface>> {
+    + name: string
+    + model: string
+    + category: string
+    + description: string
+    + image: string
+    + specs: string[]
+  }
+}
+
+' ════════════════════════════════════════════════════════════════════════════
+'  SERVICES  (Couche Services)
+' ════════════════════════════════════════════════════════════════════════════
+
+package "Services Angular" <<Rectangle>> #FFF5E6 {
+
+  class IncidentService <<@Injectable>> {
+    - api: string
+    - http: HttpClient
+    + getIncidents(): Observable<any>
+    + createIncident(data: Incident): Observable<any>
+    + updateIncident(id, data): Observable<any>
+    + deleteIncident(id): Observable<any>
+    + getEquipements(): Observable<any>
+    + createEquipement(data): Observable<any>
+    + updateEquipement(id, data): Observable<any>
+    + deleteEquipement(id): Observable<any>
+    + getStats(): Observable<any>
+    + classifierIncident(titre, desc): {priorite, categorie, solutions[]}
+  }
+
+  class NotificationService <<@Injectable>> {
+    - apiUrl: string
+    - notificationsSubject: BehaviorSubject<AppNotification[]>
+    - unreadCountSubject: BehaviorSubject<number>
+    - pollSub: Subscription | null
+    - isBrowser: boolean
+    + notifications$: Observable<AppNotification[]>
+    + unreadCount$: Observable<number>
+    + startPolling(intervalMs): void
+    + stopPolling(): void
+    + fetchNotifications(): Observable<any>
+    + markAsRead(id): Observable<any>
+    + markAllAsRead(): Observable<any>
+    + deleteNotification(id): Observable<any>
+    + acceptIncident(incidentId): Observable<any>
+    + currentUnreadCount: number
+    + currentNotifications: AppNotification[]
+    - syncToLocalStorage(notifs): void
+    - loadFromLocalStorage(): void
+    - formatTimeAgo(dateStr): string
+    + ngOnDestroy(): void
+  }
+
+  class FaqService <<@Injectable>> {
+    - apiUrl: string
+    - http: HttpClient
+    + searchFaq(question): Observable<{reponse}>
+  }
+
+  class ChatbotService <<@Injectable>> {
+    - apiUrl: string
+    - sessionId: string
+    - http: HttpClient
+    + sendMessage(message, step, ticketDraft, userId?): Observable<ChatResponse>
+    + searchRAG(query): Observable<{results, count}>
+    + createTicket(ticket: TicketDraft): Observable<{ticket_id, success}>
+    + getChatHistory(): Observable<ChatMessage[]>
+    - generateSessionId(): string
+  }
+}
+
+' ════════════════════════════════════════════════════════════════════════════
+'  COMPOSANTS PARTAGÉS  (Couche Components)
+' ════════════════════════════════════════════════════════════════════════════
+
+package "Composants Partagés" <<Rectangle>> #E6FFE6 {
+
+  class AppComponent <<@Component>> {
+    + title: string
+  }
+
+  class HeaderComponent <<@Component>> {
+    + hidden: boolean
+  }
+
+  class FooterComponent <<@Component>> {
+    + currentYear: number
+    + ngOnInit(): void
+    + onSubscribe(event): void
+  }
+
+  class HeroComponent <<@Component>> {
+  }
+
+  class SafeHtmlPipe <<@Pipe>> {
+    + transform(value: string): SafeHtml
+  }
+}
+
+' ════════════════════════════════════════════════════════════════════════════
+'  PAGES PUBLIQUES
+' ════════════════════════════════════════════════════════════════════════════
+
+package "Pages Publiques" <<Rectangle>> #F0E6FF {
+
+  class AccueilComponent <<@Component>> {
+  }
+
+  class ConnexionComponent <<@Component>> {
+    + selectSpace(space: string): void
+  }
+
+  class LoginComponent <<@Component>> {
+    + matricule: string
+    + password: string
+    + errorMessage: string
+    + isLoading: boolean
+    + currentPanelImage: string
+    + ngOnInit(): void
+    + onLogin(): void
+  }
+
+  class HistoryComponent <<@Component>> {
+    + pageTitle: string
+    + ocpHistory: HistoryEvent[]
+    + scrollPercentage: number
+    - isBrowser: boolean
+    - scrollObserver: IntersectionObserver
+    - resizeObserver: ResizeObserver
+    + onScroll(event): void
+    + scrollToSection(id): void
+    + ngAfterViewInit(): void
+    + ngOnDestroy(): void
+  }
+
+  class AssistantIaComponent <<@Component>> {
+    + userInput: string
+    + messages: Message[]
+    + isTyping: boolean
+    - apiUrl: string
+    + ngOnInit(): void
+    + sendMessage(): void
+    - scrollToBottom(): void
+  }
+
+  class StatisticsComponent <<@Component>> {
+    + currentYear: number
+    + totalProduction: number
+    + totalExport: number
+    + totalEmployees: number
+    + globalMarketShare: number
+    + sites: ProductionSite[]
+    + monthlyData: MonthlyData[]
+    + destinations: ExportDestination[]
+    + chartBars: object[]
+    + getStatusColor(status): string
+    + getStatusLabel(status): string
+    + getDonutColor(index): string
+    + getPinLeft(lng): string
+    + getPinTop(lat): string
+  }
+
+  class ServiceComponent <<@Component>> {
+    + activeTab: string
+    + keyStats: object[]
+    + tabs: object[]
+    + hardwareList: HardwareItem[]
+    + infraDetails: Record<string, TabData>
+    + getActiveTabData(): TabData | null
+  }
+}
+
+' ════════════════════════════════════════════════════════════════════════════
+'  ESPACE ADMIN
+' ════════════════════════════════════════════════════════════════════════════
+
+package "Espace Administrateur" <<Rectangle>> #FFE6E6 {
+
+  class SidebarComponent <<@Component>> {
+    + unreadCount: number
+    + ngOnInit(): void
+    + ngOnDestroy(): void
+    + logout(): void
+  }
+
+  class AdminDashboardComponent <<@Component>> {
+    + currentTimeFilter: string
+    + statsData: any
+    + userChart: Chart
+    + priorityChart: Chart
+    + equipTypeChart: Chart
+    + equipStatusChart: Chart
+    + incidentCatChart: Chart
+    + ngOnInit(): void
+    + ngAfterViewInit(): void
+    + changeTimeFilter(filter): void
+    + fetchStats(): void
+    + initCharts(data): void
+  }
+
+  class EquipementsComponent <<@Component>> {
+    + searchTerm: string
+    + statusFilter: string
+    + equipments: Equipment[]
+    + filteredEquipments: Equipment[]
+    + showModal: boolean
+    + modalMode: 'add' | 'edit'
+    + currentEquipment: any
+    + selectedImage: string | null
+    + ngOnInit(): void
+    + loadEquipments(): void
+    + filterEquipments(): void
+    + openNewEquipment(): void
+    + editEquipment(eq): void
+    + saveEquipment(): void
+    + deleteEquipment(eq): void
+    + viewPhoto(eq): void
+    + closePhoto(): void
+  }
+
+  class IntervComponent <<@Component>> {
+    + isModalOpen: boolean
+    + isEditModalOpen: boolean
+    + editForm: any
+    + searchTerm: string
+    + filterPriorite: string
+    + filterStatut: string
+    + selectedIntervention: Intervention
+    + stats: object
+    + newIntervention: object
+    + interventions: Intervention[]
+    + filteredInterventions: Intervention[]
+    + ngOnInit(): void
+    + openModal(): void
+    + closeModal(): void
+    + saveIntervention(): void
+    + filterInterventions(): void
+    + editIntervention(inter, event): void
+    + saveEdit(): void
+    + deleteIntervention(inter, event): void
+    + generateDummyInterventions(count): void
+  }
+
+  class NotificationsComponent <<@Component>> {
+    + filter: string
+    + notifications: AppNotification[]
+    + unreadCount: number
+    + filteredNotifications: AppNotification[]
+    + ngOnInit(): void
+    + setFilter(filter): void
+    + markAsRead(notification): void
+    + markAllAsRead(): void
+    + deleteNotification(notification, event): void
+    + acceptIncident(notification, event): void
+  }
+
+  class UtilisateursComponent <<@Component>> {
+    + users: UserAdmin[]
+    + filteredUsers: UserAdmin[]
+    + searchQuery: string
+    + roleFilter: string
+    + deptFilter: string
+    + showModal: boolean
+    + showDeleteModal: boolean
+    + isEditing: boolean
+    + formData: object
+    + toasts: object[]
+    + selectAll: boolean
+    + totalUsers: number
+    + totalAdmins: number
+    + totalTechs: number
+    + totalDemandeurs: number
+    + applyFilters(): void
+    + openAddModal(): void
+    + openEditModal(user): void
+    + saveUser(): void
+    + confirmDelete(): void
+    + exportUsers(): void
+    + showToast(message, type): void
+    + getInitials(name): string
+  }
+
+  class CalendrierComponent <<@Component>> {
+    + currentMonth: number
+    + currentYear: number
+    + monthNames: string[]
+    + weekDays: string[]
+    + events: CalendarEvent[]
+    + calendarDays: object[]
+    + selectedDate: string
+    + selectedDateEvents: CalendarEvent[]
+    + showAddModal: boolean
+    + newEvent: object
+    + ngOnInit(): void
+    + generateCalendar(): void
+    + selectDate(dateStr): void
+    + prevMonth(): void
+    + nextMonth(): void
+    + saveEvent(): void
+    + getPriorityClass(p): string
+    + getTypeIcon(t): string
+  }
+
+  class TicketsComponent <<@Component>> {
+    + tickets: Ticket[]
+    + filteredTickets: Ticket[]
+    + technicians: Technician[]
+    + searchQuery: string
+    + statusFilter: string
+    + priorityFilter: string
+    + categoryFilter: string
+    + showEditModal: boolean
+    + showDeleteModal: boolean
+    + selectedTicket: Ticket
+    + editData: object
+    + toasts: object[]
+    + ngOnInit(): void
+    + loadTickets(): void
+    + applyFilters(): void
+    + openEditModal(ticket): void
+    + saveTicket(): void
+    + confirmDelete(): void
+    + totalTicketsCount: number
+    + pendingCount: number
+    + inProgressCount: number
+    + resolvedCount: number
+    + categories: string[]
+  }
+}
+
+' ════════════════════════════════════════════════════════════════════════════
+'  ESPACE TECHNICIEN
+' ════════════════════════════════════════════════════════════════════════════
+
+package "Espace Technicien" <<Rectangle>> #E6F0FF {
+
+  class TechDashboardComponent <<@Component>> {
+    - api: string
+    - pollingInterval: any
+    - notifInterval: any
+    + currentUser: any
+    + currentTime: Date
+    + activeView: 'dashboard' | 'tickets' | 'notifications'
+    + sidebarCollapsed: boolean
+    + myTickets: Ticket[]
+    + filteredTickets: Ticket[]
+    + searchTerm: string
+    + filterStatut: string
+    + filterPriorite: string
+    + isLoading: boolean
+    + ticketView: 'table' | 'kanban'
+    + stats: object
+    + selectedTicket: Ticket
+    + showDetailModal: boolean
+    + detailTab: string
+    + ticketComments: Comment[]
+    + ticketHistory: HistoryEntry[]
+    + notifications: Notification[]
+    + unreadCount: number
+    + resolution: object
+    + ngOnInit(): void
+    + ngOnDestroy(): void
+    + loadTickets(): void
+    + loadNotifications(): void
+    + loadTicketComments(ticketId): void
+    + loadTicketHistory(ticketId): void
+    + filterTickets(): void
+    + calcStats(): void
+    + openTicketDetail(ticket): void
+    + updateStatus(): void
+    + quickStatusChange(ticket, statut): void
+    + saveResolution(statut): void
+    + addComment(): void
+    + markAsRead(notif): void
+    + markAllRead(): void
+    + logout(): void
+  }
+
+  class InterventionsComponent <<@Component>> {
+  }
+}
+
+' ════════════════════════════════════════════════════════════════════════════
+'  ESPACE DEMANDEUR
+' ════════════════════════════════════════════════════════════════════════════
+
+package "Espace Demandeur" <<Rectangle>> #FFFDE6 {
+
+  class DemDashboardComponent <<@Component>> {
+    - api: string
+    + currentUser: any
+    + currentTime: Date
+    + activeMenu: string
+    + myIncidents: any[]
+    + filteredIncidents: any[]
+    + searchTerm: string
+    + filterStatut: string
+    + showNewModal: boolean
+    + isLoading: boolean
+    + aiSuggestion: any
+    + stats: {total, enCours, resolus, enAttente}
+    + deviceStats: {serveur, pc, vpn, routeur, imprimante}
+    + categoryStats: object[]
+    + monthlyStats: object[]
+    + resolutionRate: number
+    + newIncident: object
+    + chatMessages: object[]
+    + chatbotState: string
+    + chatUserInput: string
+    + chatbotData: any
+    + isChatbotTyping: boolean
+    + ngOnInit(): void
+    + loadMyIncidents(): void
+    + calcStats(): void
+    + filterIncidents(): void
+    + classifierAuto(): void
+    + submitIncident(): void
+    + sendChatMessage(choiceText?): void
+    + processChatState(userMessage): void
+    + chatbotCreateTicket(): void
+    + initializeChatbot(): void
+    + logout(): void
+  }
+
+  class ChatbotComponent <<@Component>> {
+    + messages: ChatMessage[]
+    + newMessage: string
+    + currentStep: string
+    + ticketDraft: Partial<TicketDraft>
+    + isLoading: boolean
+    + userId: number
+    + ngOnInit(): void
+    + onSubmit(): void
+    + confirmTicketCreation(): void
+    + cancelTicket(): void
+    - scrollToBottom(): void
+  }
+
+  class IncidentsComponent <<@Component>> {
+  }
+}
+
+' ════════════════════════════════════════════════════════════════════════════
+'  BACKEND PHP  (API REST)
+' ════════════════════════════════════════════════════════════════════════════
+
+package "Backend PHP (API REST)" <<Rectangle>> #FEE2E2 {
+
+  class "incidents.php" as IncidentsAPI <<API>> {
+    + GET /incidents.php : Liste incidents
+    + POST /incidents.php : Créer incident
+    + PUT /incidents.php?id= : Modifier incident
+    + DELETE /incidents.php?id= : Supprimer incident
+  }
+
+  class "equipements.php" as EquipementsAPI <<API>> {
+    + GET /equipements.php : Liste équipements
+    + POST /equipements.php : Créer équipement
+    + PUT /equipements.php?id= : Modifier
+    + DELETE /equipements.php?id= : Supprimer
+  }
+
+  class "login.php" as LoginAPI <<API>> {
+    + POST /login.php : Authentification
+  }
+
+  class "stats.php" as StatsAPI <<API>> {
+    + GET /stats.php : Statistiques globales
+  }
+
+  class "technician.php" as TechnicianAPI <<API>> {
+    + GET ?action=notifications : Notifications tech
+    + GET ?action=comments : Commentaires ticket
+    + GET ?action=history : Historique ticket
+    + PUT ?action=update_status : Mettre à jour statut
+    + POST ?action=comment : Ajouter commentaire
+    + POST ?action=mark_read : Marquer lu
+    + POST ?action=mark_all_read : Tout marquer lu
+  }
+
+  class "message.php" as MessageAPI <<API>> {
+    + POST /message.php : Messages chatbot
+  }
+
+  class "search_faq.php" as FaqAPI <<API>> {
+    + GET /search_faq.php?q= : Recherche FAQ
+  }
+
+  class "rag_search.php" as RagAPI <<API>> {
+    + GET /rag_search.php?q= : Recherche RAG
+  }
+
+  class "seed.php" as SeedAPI <<Script>> {
+    + Peupler la base de données
+  }
+}
+
+' ════════════════════════════════════════════════════════════════════════════
+'  BACKEND PYTHON  (IA)
+' ════════════════════════════════════════════════════════════════════════════
+
+package "Backend Python (FastAPI — IA)" <<Rectangle>> #DBEAFE {
+
+  class FastAPIServer <<FastAPI>> {
+    - GROQ_API_KEY: string
+    - GROQ_URL: string
+    + GET / : root()
+    + POST /chat : chat_endpoint(payload)
+  }
+}
+
+' ════════════════════════════════════════════════════════════════════════════
+'  BASE DE DONNÉES MySQL
+' ════════════════════════════════════════════════════════════════════════════
+
+package "Base de Données MySQL (ocp_incident)" <<Database>> #FEF3C7 {
+
+  class users <<table>> {
+    + id: INT (PK)
+    + matricule: VARCHAR
+    + nom_complet: VARCHAR
+    + role: ENUM('admin','technicien','demandeur')
+    + password: VARCHAR (bcrypt)
+    + email: VARCHAR
+    + departement: VARCHAR
+    + avatar: VARCHAR
+    + date_creation: DATETIME
+  }
+
+  class incidents <<table>> {
+    + id: INT (PK)
+    + titre: VARCHAR
+    + description: TEXT
+    + priorite: ENUM('FAIBLE','MOYEN','CRITIQUE')
+    + statut: ENUM('EN_ATTENTE','EN_COURS','RESOLU','FERME')
+    + type: ENUM('Incident','Request','Problem','Change')
+    + categorie: VARCHAR
+    + demandeur_id: INT (FK → users)
+    + technicien_id: INT (FK → users)
+    + equipement_id: INT (FK → equipements)
+    + solution: TEXT
+    + diagnostic: TEXT
+    + date_creation: DATETIME
+    + date_resolution: DATETIME
+    + pieces_jointes: TEXT (JSON)
+  }
+
+  class equipements <<table>> {
+    + id: INT (PK)
+    + marque: VARCHAR
+    + modele: VARCHAR
+    + numero_serie: VARCHAR
+    + type: VARCHAR
+    + statut: ENUM('Active','Critical','Inactive')
+    + localisation: VARCHAR
+    + date_achat: DATE
+    + date_garantie: DATE
+    + image: VARCHAR
+  }
+}
+
+' ════════════════════════════════════════════════════════════════════════════
+'  RELATIONS — Services ↔ Composants
+' ════════════════════════════════════════════════════════════════════════════
+
+' Services utilisés par les composants
+IncidentService <.. EquipementsComponent : <<utilise>>
+IncidentService <.. DemDashboardComponent : <<utilise>>
+
+NotificationService <.. SidebarComponent : <<utilise>>
+NotificationService <.. NotificationsComponent : <<utilise>>
+
+FaqService ..> AssistantIaComponent : <<disponible>>
+
+ChatbotService <.. ChatbotComponent : <<utilise>>
+
+' Relations composants partagés
+AppComponent *-- HeaderComponent : contient
+AppComponent *-- FooterComponent : contient
+
+' Sidebar dans l'espace admin
+SidebarComponent <.. AdminDashboardComponent : <<inclut>>
+SidebarComponent <.. EquipementsComponent : <<inclut>>
+SidebarComponent <.. IntervComponent : <<inclut>>
+SidebarComponent <.. NotificationsComponent : <<inclut>>
+SidebarComponent <.. UtilisateursComponent : <<inclut>>
+SidebarComponent <.. CalendrierComponent : <<inclut>>
+SidebarComponent <.. TicketsComponent : <<inclut>>
+
+' ════════════════════════════════════════════════════════════════════════════
+'  RELATIONS — Services ↔ API Backend
+' ════════════════════════════════════════════════════════════════════════════
+
+IncidentService --> IncidentsAPI : HTTP REST
+IncidentService --> EquipementsAPI : HTTP REST
+IncidentService --> StatsAPI : HTTP REST
+NotificationService --> MessageAPI : HTTP REST (notifications)
+FaqService --> FaqAPI : HTTP REST
+ChatbotService --> MessageAPI : HTTP REST
+ChatbotService --> RagAPI : HTTP REST
+
+LoginComponent --> LoginAPI : POST /login.php
+AdminDashboardComponent --> StatsAPI : GET /stats.php
+TechDashboardComponent --> IncidentsAPI : GET incidents (technicien)
+TechDashboardComponent --> TechnicianAPI : GET/POST (actions)
+TicketsComponent --> IncidentsAPI : GET/PUT/DELETE
+DemDashboardComponent --> IncidentsAPI : GET/POST (demandeur)
+DemDashboardComponent --> RagAPI : GET rag_search
+
+AssistantIaComponent --> FaqAPI : GET search_faq
+
+' ════════════════════════════════════════════════════════════════════════════
+'  RELATIONS — API Backend ↔ Base de Données
+' ════════════════════════════════════════════════════════════════════════════
+
+IncidentsAPI --> incidents : CRUD
+EquipementsAPI --> equipements : CRUD
+LoginAPI --> users : SELECT (auth)
+StatsAPI --> incidents : SELECT (stats)
+StatsAPI --> equipements : SELECT (stats)
+StatsAPI --> users : SELECT (stats)
+TechnicianAPI --> incidents : UPDATE
+SeedAPI --> users : INSERT
+SeedAPI --> equipements : INSERT
+SeedAPI --> incidents : INSERT
+
+' ════════════════════════════════════════════════════════════════════════════
+'  RELATIONS — Base de Données (FK)
+' ════════════════════════════════════════════════════════════════════════════
+
+users "1" -- "0..*" incidents : demandeur_id (FK) >
+users "1" -- "0..*" incidents : technicien_id (FK) >
+equipements "1" -- "0..*" incidents : equipement_id (FK) >
+
+' ════════════════════════════════════════════════════════════════════════════
+'  RELATIONS — Navigation / Routing
+' ════════════════════════════════════════════════════════════════════════════
+
+ConnexionComponent ..> LoginComponent : navigue vers login
+
+' ════════════════════════════════════════════════════════════════════════════
+'  RELATION — Python Backend ↔ LLM
+' ════════════════════════════════════════════════════════════════════════════
+
+FastAPIServer --> "Groq API\n(LLaMA 3.3 70B)" : HTTPS
+
+@enduml
